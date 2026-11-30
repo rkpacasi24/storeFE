@@ -16,5 +16,27 @@
     "title": "Página no encontrada",
     "message": "La página que buscas no existe. Por favor, vuelve al inicio."
   },
-  "goBackButton": "Volver al inicio"
+  "goBackButton": "Volver al inicio",
+  "login": {
+    "title": "Bienvenido",
+    "subtitle": "Inicia sesión para continuar",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "fields": {
+      "email": "Correo electrónico",
+      "emailPlaceholder": "tucorreo@ejemplo.com",
+      "password": "Contraseña",
+      "passwordPlaceholder": "Ingresa tu contraseña"
+    },
+    "button": {
+      "signIn": "Iniciar sesión"
+    },
+    "errors": {
+      "invalidCredentials": "Las credenciales no son válidas. Por favor, verifica tu correo y contraseña.",
+      "requiredEmail": "El correo electrónico es requerido.",
+      "invalidEmail": "Por favor, ingresa un correo electrónico válido.",
+      "requiredPassword": "La contraseña es requerida.",
+      "loginFailed": "Falló el inicio de sesión. Por favor, intenta más tarde."
+    }
+  }
 }

@@ -1,4 +1,4 @@
-import { ROLE_ADMIN, ROLE_GATE, ROLE_BOX_OFFICE } from './roles'
+import { ROLE_ADMIN, ROLE_SELLER } from './roles'
 import { ROUTES } from './routes'
 
 export type NavItem = {
@@ -10,7 +10,7 @@ export type NavItem = {
 }
 
 export const nav: NavItem[] = [
-  { text: 'home', link: ROUTES.HOME, roles: [ROLE_ADMIN, ROLE_GATE, ROLE_BOX_OFFICE] },
+  { text: 'home', link: ROUTES.HOME, roles: [ROLE_ADMIN, ROLE_SELLER] },
 ]
 
 export const getFirstRoute = (role: string): string | null => {

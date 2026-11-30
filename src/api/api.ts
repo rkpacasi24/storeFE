@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { authService } from '../services/auth.service'
+import { tokenStorage } from '../utils/tokenStorage'
 
 declare module 'axios' {
   export interface AxiosRequestConfig {
@@ -7,7 +7,7 @@ declare module 'axios' {
   }
 }
 
-const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8080'
+const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
 
 export const api = axios.create({
   baseURL: `${apiUrl}/api`,
@@ -16,8 +16,8 @@ export const api = axios.create({
 api.interceptors.request.use((config) => {
   if (config.skipAuth) return config
 
-  const token = authService.getToken()
-  if (token && !authService.isTokenExpired()) {
+  const token = tokenStorage.getToken()
+  if (token && !tokenStorage.isTokenExpired()) {
     config.headers.Authorization = `Bearer ${token}`
   }
   return config

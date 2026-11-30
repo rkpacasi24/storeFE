@@ -2,16 +2,19 @@ import { Navigate, Route, Routes } from 'react-router'
 import NotFoundPage from '../pages/errors/NotFoundPage'
 import UnauthorizedPage from '../pages/errors/UnauthorizedPage'
 import { PublicRoute } from './PublicRoute'
-import { LoginPage } from '../pages/auth/LoginPage'
+import { LoginPage } from '../pages/LoginPage'
 import AuthLayout from '../layouts/AuthLayout'
 import PrivateRoute from './PrivateRoute'
 import { HomePage } from '../pages/HomePage'
 import { ChangePasswordPage } from '../pages/ChangePasswordPage'
 import DashboardLayout from '../layouts/DashboardLayout'
-import { ROLE_ADMIN, ROLE_GATE, ROLE_BOX_OFFICE } from '../constants/roles'
+import { ROLE_ADMIN, ROLE_SELLER } from '../constants/roles'
 import { ROUTES } from '../constants/routes'
+import { useSessionCheck } from '../hooks/useSessionCheck'
 
 function AppRouter() {
+  useSessionCheck()
+
   return (
     <Routes>
       <Route path="/" element={<Navigate to={ROUTES.LOGIN} replace />} />
@@ -22,14 +25,14 @@ function AppRouter() {
 
       <Route
         path={ROUTES.HOME}
-        element={<PrivateRoute allowedRoles={[ROLE_ADMIN, ROLE_GATE, ROLE_BOX_OFFICE]}><DashboardLayout /></PrivateRoute>}
+        element={<PrivateRoute allowedRoles={[ROLE_ADMIN, ROLE_SELLER]}><DashboardLayout /></PrivateRoute>}
       >
         <Route index element={<HomePage />} />
       </Route>
 
       <Route
         path={ROUTES.CHANGE_PASSWORD}
-        element={<PrivateRoute allowedRoles={[ROLE_ADMIN, ROLE_GATE, ROLE_BOX_OFFICE]}><DashboardLayout /></PrivateRoute>}
+        element={<PrivateRoute allowedRoles={[ROLE_ADMIN, ROLE_SELLER]}><DashboardLayout /></PrivateRoute>}
       >
         <Route index element={<ChangePasswordPage />} />
       </Route>

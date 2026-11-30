@@ -1,19 +1,24 @@
-import { jwtDecode } from 'jwt-decode'
 import { tokenStorage } from '../utils/tokenStorage'
-
-interface TokenPayload {
-  exp: number
-}
+import { httpService } from './http.service'
+import type { LoginRequest, LoginResponse } from '../models/auth'
 
 /**
- * Session read model over the stored token.
+ * Authentication service: the login call plus the session read model over the
+ * stored token.
  *
- * Storage belongs to `tokenStorage`: this module never calls localStorage
- * itself, it delegates. That keeps a single place writing the token — the
- * contract the ticket asks for — while consumers keep one entry point that
- * also answers whether the session is still alive.
+ * The token itself belongs to `tokenStorage`: this module never touches
+ * localStorage, it delegates. Low-level consumers (the axios instance, the
+ * store) talk to `tokenStorage` directly instead of coming through here, which
+ * keeps the dependency on `httpService` from turning into a cycle.
  */
 export const authService = {
+  /** POST /api/auth/login — public endpoint: skipAuth keeps the raw axios
+   *  error so the caller can tell a 401 (bad credentials) from the rest. */
+  async login(email: string, password: string): Promise<LoginResponse> {
+    const body: LoginRequest = { email, password }
+    return httpService.post<LoginResponse>('/auth/login', body, undefined, false, true)
+  },
+
   setToken(token: string) {
     tokenStorage.setToken(token)
   },
@@ -26,20 +31,11 @@ export const authService = {
     tokenStorage.removeToken()
   },
 
-  decodeToken(): TokenPayload | null {
-    const token = tokenStorage.getToken()
-    if (!token) return null
-    try {
-      return jwtDecode<TokenPayload>(token)
-    } catch {
-      console.error('authService: Invalid token format')
-      return null
-    }
+  decodeToken() {
+    return tokenStorage.decodeToken()
   },
 
   isTokenExpired() {
-    const decoded = this.decodeToken()
-    if (!decoded) return true
-    return Date.now() >= decoded.exp * 1000
+    return tokenStorage.isTokenExpired()
   },
 }

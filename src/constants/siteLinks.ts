@@ -1,19 +1,38 @@
-import { ROLE_ADMIN, ROLE_SELLER } from './roles'
 import { ROUTES } from './routes'
 
-export type NavItem = {
+export type NavLeaf = {
+  kind: 'link'
   text: string
-  link?: string
-  icon?: string
-  roles: string[]
-  children?: NavItem[]
+  link: string
+  icon: string
 }
 
-export const nav: NavItem[] = [
-  { text: 'home', link: ROUTES.HOME, roles: [ROLE_ADMIN, ROLE_SELLER] },
-]
-
-export const getFirstRoute = (role: string): string | null => {
-  const firstRoute = nav.find((item) => item.roles.includes(role))
-  return firstRoute?.link ?? null
+export type NavGroup = {
+  kind: 'group'
+  text: string
+  icon: string
+  children: NavLeaf[]
 }
+
+export type NavHeader = {
+  kind: 'header'
+  text: string
+}
+
+export type NavEntry = NavLeaf | NavGroup | NavHeader
+
+const ITEMS = {
+  home: { kind: 'link', text: 'home', link: ROUTES.HOME, icon: 'HomeIcon' },
+} satisfies Record<string, NavLeaf>
+
+/** Menu shared by every role. Order matters: the first link is the landing page. */
+export const NAV: NavEntry[] = [ITEMS.home]
+
+export const flattenNav = (entries: NavEntry[]): NavLeaf[] =>
+  entries.flatMap((entry) => {
+    if (entry.kind === 'group') return entry.children
+    if (entry.kind === 'link') return [entry]
+    return []
+  })
+
+export const getFirstRoute = (): string | null => flattenNav(NAV)[0]?.link ?? null

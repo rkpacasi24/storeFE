@@ -1,0 +1,43 @@
+import { Navigate, Route, Routes } from 'react-router'
+import NotFoundPage from '../pages/errors/NotFoundPage'
+import UnauthorizedPage from '../pages/errors/UnauthorizedPage'
+import { PublicRoute } from './PublicRoute'
+import { LoginPage } from '../pages/auth/LoginPage'
+import AuthLayout from '../layouts/AuthLayout'
+import PrivateRoute from './PrivateRoute'
+import { HomePage } from '../pages/HomePage'
+import { ChangePasswordPage } from '../pages/ChangePasswordPage'
+import DashboardLayout from '../layouts/DashboardLayout'
+import { ROLE_ADMIN, ROLE_GATE, ROLE_BOX_OFFICE } from '../constants/roles'
+import { ROUTES } from '../constants/routes'
+
+function AppRouter() {
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to={ROUTES.LOGIN} replace />} />
+
+      <Route path={ROUTES.LOGIN} element={<PublicRoute><AuthLayout /></PublicRoute>}>
+        <Route index element={<LoginPage />} />
+      </Route>
+
+      <Route
+        path={ROUTES.HOME}
+        element={<PrivateRoute allowedRoles={[ROLE_ADMIN, ROLE_GATE, ROLE_BOX_OFFICE]}><DashboardLayout /></PrivateRoute>}
+      >
+        <Route index element={<HomePage />} />
+      </Route>
+
+      <Route
+        path={ROUTES.CHANGE_PASSWORD}
+        element={<PrivateRoute allowedRoles={[ROLE_ADMIN, ROLE_GATE, ROLE_BOX_OFFICE]}><DashboardLayout /></PrivateRoute>}
+      >
+        <Route index element={<ChangePasswordPage />} />
+      </Route>
+
+      <Route path={ROUTES.FORBIDDEN} element={<UnauthorizedPage />} />
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  )
+}
+
+export default AppRouter

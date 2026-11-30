@@ -1,0 +1,20 @@
+{
+  "genericErrors": {
+    "badRequest": "Solicitud inválida. Por favor, verifica los datos enviados.",
+    "unauthorized": "No autorizado. Por favor, inicia sesión.",
+    "forbidden": "Acceso prohibido. No tienes permisos para acceder a este recurso.",
+    "notFound": "Recurso no encontrado.",
+    "unprocessableEntity": "Los datos enviados son inválidos. Por favor, verifica los campos.",
+    "internalServerError": "Error interno del servidor. Por favor, intenta más tarde.",
+    "unknown": "Error desconocido. Por favor, intenta más tarde."
+  },
+  "forbiddenPage": {
+    "title": "Acceso prohibido",
+    "message": "No tienes permisos para acceder a esta página."
+  },
+  "notFoundPage": {
+    "title": "Página no encontrada",
+    "message": "La página que buscas no existe. Por favor, vuelve al inicio."
+  },
+  "goBackButton": "Volver al inicio"
+}

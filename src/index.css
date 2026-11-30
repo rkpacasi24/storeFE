@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+/* No manual reset here: Tailwind's preflight already applies
+   `box-sizing: border-box; margin: 0; padding: 0` inside `@layer base`.
+   Repeating it outside a layer would beat every padding and margin utility,
+   because unlayered rules win over layered ones whatever their specificity. */
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}

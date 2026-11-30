@@ -74,7 +74,7 @@ export const useLogin = () => {
       /* No allowed route for this role means there is nothing to open, the
          same conclusion PublicRoute reaches. Sending them to /login instead
          would just bounce off that guard. */
-      navigate(getFirstRoute(user.role) ?? ROUTES.FORBIDDEN, { replace: true })
+      navigate(getFirstRoute() ?? ROUTES.FORBIDDEN, { replace: true })
     } catch (error: any) {
       const invalidCredentials = error?.response?.status === 401
       setErrors({

@@ -38,5 +38,27 @@
       "requiredPassword": "La contraseña es requerida.",
       "loginFailed": "Falló el inicio de sesión. Por favor, intenta más tarde."
     }
+  },
+  "navbar": {
+    "home": "Inicio",
+    "search": "Buscar",
+    "toggleMenu": "Mostrar u ocultar menú",
+    "sections": {}
+  },
+  "menu": {
+    "changePassword": "Cambiar contraseña",
+    "logout": "Cerrar sesión",
+    "noCompany": "Sin empresa"
+  },
+  "theme": {
+    "switchToDark": "Cambiar a modo oscuro",
+    "switchToLight": "Cambiar a modo claro"
+  },
+  "common": {
+    "noResults": "No se encontraron resultados"
+  },
+  "roleNames": {
+    "ADMIN": "Administrador",
+    "SELLER": "Vendedor"
   }
 }

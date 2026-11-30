@@ -1,37 +1,20 @@
 import { Outlet } from 'react-router'
-import { useAuthStore } from '../store/auth'
-import { useNavigate } from 'react-router'
-import { AppBar, Toolbar, Button, Container } from '@mui/material'
-import { ROUTES } from '../constants/routes'
+import LeftNavBar from '../components/navBar/LeftNavBar'
+import TopBar from '../components/navBar/TopBar'
 
 function DashboardLayout() {
-  const logout = useAuthStore((state) => state.logout)
-  const navigate = useNavigate()
-
-  const handleLogout = async () => {
-    /* Awaited so the token and the timer are gone before the route changes:
-       otherwise the guard could still read a live session. */
-    await logout()
-    navigate(ROUTES.LOGIN)
-  }
-
   return (
-    <>
-      <AppBar position="static">
-        <Toolbar>
-          <div className="flex-1">
-            <h1 className="text-white text-xl font-bold">StoreFE</h1>
-          </div>
-          <Button color="inherit" onClick={handleLogout} size="small">
-            Sign out
-          </Button>
-        </Toolbar>
-      </AppBar>
+    <div className="flex h-screen w-full bg-canvas overflow-hidden font-sans transition-colors">
+      <LeftNavBar />
 
-      <Container maxWidth="lg" sx={{ minHeight: 0 }}>
-        <Outlet />
-      </Container>
-    </>
+      <div className="flex flex-col flex-1 h-full p-4 lg:p-6 overflow-hidden min-w-0">
+        <TopBar />
+
+        <main className="bg-surface text-default flex-1 overflow-y-auto custom-scrollbar rounded-2xl border border-line transition-colors max-w-[1600px] w-full mx-auto">
+          <Outlet />
+        </main>
+      </div>
+    </div>
   )
 }
 

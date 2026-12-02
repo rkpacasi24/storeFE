@@ -52,3 +52,10 @@ html {
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background-color: #64748b;
 }
+
+/* Square action buttons of the lists (view, void…): the tone classes add the colours. */
+@layer utilities {
+  .action-icon-wrap {
+    @apply rounded-xl border shadow-sm transition duration-200;
+  }
+}

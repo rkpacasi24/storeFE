@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+package-lock.json
+# Docs are written by hand: Prettier would realign every table.
+*.md
+# Color tokens are aligned in columns by hand.
+src/styles/tokens.css

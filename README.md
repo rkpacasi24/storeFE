@@ -18,8 +18,14 @@ Abre http://localhost:5173.
 npm run dev       # servidor de desarrollo
 npm run build     # build de producción
 npm run lint      # ESLint
+npm run format    # Prettier: formatea todo el código
+npm run format:check  # Prettier: solo revisa, sin cambiar nada
 npm run preview   # previsualizar el build
 ```
+
+## Formato
+
+El código se formatea con Prettier (`.prettierrc.json`). En VS Code instala la extensión recomendada **Prettier** y se formatea al guardar. Antes de un commit puedes correr `npm run format`.
 
 ## Stack
 

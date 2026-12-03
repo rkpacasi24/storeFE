@@ -2,6 +2,7 @@ import { type JSX, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Collapse } from '@mui/material'
 import HomeIcon from '@mui/icons-material/Home'
+import PointOfSaleIcon from '@mui/icons-material/PointOfSale'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight'
 import StorefrontIcon from '@mui/icons-material/Storefront'
@@ -14,6 +15,7 @@ import { type NavGroup, NAV } from '../../constants/siteLinks'
 /** Icons referenced by name from siteLinks. Add new ones here as the menu grows. */
 const iconMap: Record<string, JSX.Element> = {
   HomeIcon: <HomeIcon fontSize="small" />,
+  PointOfSaleIcon: <PointOfSaleIcon fontSize="small" />,
 }
 
 const LG_BREAKPOINT = 1024

@@ -23,10 +23,11 @@ export type NavEntry = NavLeaf | NavGroup | NavHeader
 
 const ITEMS = {
   home: { kind: 'link', text: 'home', link: ROUTES.HOME, icon: 'HomeIcon' },
+  cashRegister: { kind: 'link', text: 'cashRegister', link: ROUTES.CASH_REGISTER, icon: 'PointOfSaleIcon' },
 } satisfies Record<string, NavLeaf>
 
 /** Menu shared by every role. Order matters: the first link is the landing page. */
-export const NAV: NavEntry[] = [ITEMS.home]
+export const NAV: NavEntry[] = [ITEMS.home, ITEMS.cashRegister]
 
 export const flattenNav = (entries: NavEntry[]): NavLeaf[] =>
   entries.flatMap((entry) => {

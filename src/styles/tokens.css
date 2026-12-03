@@ -65,6 +65,16 @@
     --color-warning-soft:    rgba(245, 158, 11, 0.10);
     --color-neutral-soft:    rgba(107, 114, 128, 0.10);
 
+    /* ── State: info (blue) ────────────────────────────────────────── */
+    --color-info-bg:         #eff6ff;
+    --color-info-border:     #bfdbfe;
+    --color-info-text:       #1d4ed8;
+
+    /* ── Refund of a voided sale ───────── */
+    --color-refund:          #334155;
+    --color-refund-border:   #BFDBFE;
+    --color-refund-hover:    #64748B;
+    --color-refund-soft:     #EFF6FF;
 }
 
 .theme-light {
@@ -109,6 +119,16 @@
     --color-warning-soft:    rgba(245, 158, 11, 0.10);
     --color-neutral-soft:    rgba(107, 114, 128, 0.10);
 
+    /* ── State: info (blue) ────────────────────────────────────────── */
+    --color-info-bg:         #eff6ff;
+    --color-info-border:     #bfdbfe;
+    --color-info-text:       #1d4ed8;
+
+    /* ── Refund of a voided sale ───────── */
+    --color-refund:          #334155;
+    --color-refund-border:   #BFDBFE;
+    --color-refund-hover:    #64748B;
+    --color-refund-soft:     #EFF6FF;
 }
 
 /*
@@ -167,4 +187,14 @@
     --color-warning-soft:    rgba(245, 158, 11, 0.20);
     --color-neutral-soft:    rgba(107, 114, 128, 0.20);
 
+    /* ── State: info ───────────────────────────────────────────────── */
+    --color-info-bg:         rgba(59, 130, 246, 0.14);
+    --color-info-border:     #1e3a8a;
+    --color-info-text:       #93c5fd;
+
+    /* ── Refund of a voided sale ──────── */
+    --color-refund:          #BFDBFE;
+    --color-refund-border:   #64748B;
+    --color-refund-hover:    #EFF6FF;
+    --color-refund-soft:     rgba(51, 65, 85, 0.45);
 }

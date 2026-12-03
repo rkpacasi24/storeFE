@@ -7,6 +7,7 @@ import AuthLayout from '../layouts/AuthLayout'
 import PrivateRoute from './PrivateRoute'
 import { HomePage } from '../pages/HomePage'
 import { ChangePasswordPage } from '../pages/ChangePasswordPage'
+import { CashRegisterPage } from '../pages/CashRegisterPage'
 import DashboardLayout from '../layouts/DashboardLayout'
 import { ROLE_ADMIN, ROLE_SELLER } from '../constants/roles'
 import { ROUTES } from '../constants/routes'
@@ -28,6 +29,13 @@ function AppRouter() {
         element={<PrivateRoute allowedRoles={[ROLE_ADMIN, ROLE_SELLER]}><DashboardLayout /></PrivateRoute>}
       >
         <Route index element={<HomePage />} />
+      </Route>
+
+      <Route
+        path={ROUTES.CASH_REGISTER}
+        element={<PrivateRoute allowedRoles={[ROLE_ADMIN, ROLE_SELLER]}><DashboardLayout /></PrivateRoute>}
+      >
+        <Route index element={<CashRegisterPage />} />
       </Route>
 
       <Route

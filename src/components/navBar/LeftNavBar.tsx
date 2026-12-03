@@ -4,6 +4,7 @@ import { Collapse } from '@mui/material'
 import HomeIcon from '@mui/icons-material/Home'
 import PointOfSaleIcon from '@mui/icons-material/PointOfSale'
 import PeopleIcon from '@mui/icons-material/People'
+import Inventory2Icon from '@mui/icons-material/Inventory2'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight'
 import StorefrontIcon from '@mui/icons-material/Storefront'
@@ -18,6 +19,7 @@ const iconMap: Record<string, JSX.Element> = {
   HomeIcon: <HomeIcon fontSize="small" />,
   PointOfSaleIcon: <PointOfSaleIcon fontSize="small" />,
   PeopleIcon: <PeopleIcon fontSize="small" />,
+  Inventory2Icon: <Inventory2Icon fontSize="small" />,
 }
 
 const LG_BREAKPOINT = 1024

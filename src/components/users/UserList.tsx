@@ -27,7 +27,14 @@ const StatusChip = ({ user }: { user: User }) => {
     <Chip
       size="small"
       label={t(active ? 'users.active' : 'users.inactive')}
-      sx={{ height: 22, fontSize: 11, fontWeight: 700, borderRadius: 999, color: accent, backgroundColor: `color-mix(in srgb, ${accent} 14%, transparent)` }}
+      sx={{
+        height: 22,
+        fontSize: 11,
+        fontWeight: 700,
+        borderRadius: 999,
+        color: accent,
+        backgroundColor: `color-mix(in srgb, ${accent} 14%, transparent)`,
+      }}
     />
   )
 }
@@ -48,7 +55,18 @@ const Actions = ({ user, isSelf, onEdit, onToggleActive }: { user: User; isSelf:
 }
 
 /** Users as a table from `md` up and as cards on phones, sharing pagination and actions. */
-export const UserList = ({ users, total, loading, page, rowsPerPage, authUserId, onPageChange, onRowsPerPageChange, onEdit, onToggleActive }: UserListProps) => {
+export const UserList = ({
+  users,
+  total,
+  loading,
+  page,
+  rowsPerPage,
+  authUserId,
+  onPageChange,
+  onRowsPerPageChange,
+  onEdit,
+  onToggleActive,
+}: UserListProps) => {
   const { t } = useTranslation()
   const isSelf = (user: User) => user.id === authUserId
 
@@ -57,7 +75,13 @@ export const UserList = ({ users, total, loading, page, rowsPerPage, authUserId,
   return (
     <Paper
       variant="outlined"
-      sx={{ borderRadius: 4, borderColor: 'var(--color-line)', overflow: 'hidden', background: 'var(--color-surface)', color: 'var(--color-default)' }}
+      sx={{
+        borderRadius: 4,
+        borderColor: 'var(--color-line)',
+        overflow: 'hidden',
+        background: 'var(--color-surface)',
+        color: 'var(--color-default)',
+      }}
     >
       {/* Desktop and tablet: table. */}
       <TableContainer sx={{ display: { xs: 'none', md: 'block' } }}>
@@ -65,7 +89,10 @@ export const UserList = ({ users, total, loading, page, rowsPerPage, authUserId,
           <TableHead>
             <TableRow>
               {['name', 'email', 'role', 'status', 'actions'].map((column) => (
-                <TableCell key={column} sx={{ fontWeight: 700, color: 'var(--color-secondary)', textAlign: column === 'name' || column === 'email' ? 'left' : 'center' }}>
+                <TableCell
+                  key={column}
+                  sx={{ fontWeight: 700, color: 'var(--color-secondary)', textAlign: column === 'name' || column === 'email' ? 'left' : 'center' }}
+                >
                   {t(`users.columns.${column}`)}
                 </TableCell>
               ))}
@@ -74,7 +101,9 @@ export const UserList = ({ users, total, loading, page, rowsPerPage, authUserId,
           <TableBody>
             {message ? (
               <TableRow>
-                <TableCell colSpan={5} align="center" sx={{ py: 6, color: 'var(--color-secondary)' }}>{message}</TableCell>
+                <TableCell colSpan={5} align="center" sx={{ py: 6, color: 'var(--color-secondary)' }}>
+                  {message}
+                </TableCell>
               </TableRow>
             ) : (
               users.map((user) => (
@@ -92,7 +121,9 @@ export const UserList = ({ users, total, loading, page, rowsPerPage, authUserId,
                     <TruncatedText text={user.email ?? ''} />
                   </TableCell>
                   <TableCell align="center">{getRoleLabel(t, user.role)}</TableCell>
-                  <TableCell align="center"><StatusChip user={user} /></TableCell>
+                  <TableCell align="center">
+                    <StatusChip user={user} />
+                  </TableCell>
                   <TableCell>
                     <Actions user={user} isSelf={isSelf(user)} onEdit={() => onEdit(user)} onToggleActive={() => onToggleActive(user)} />
                   </TableCell>
@@ -106,12 +137,20 @@ export const UserList = ({ users, total, loading, page, rowsPerPage, authUserId,
       {/* Phones: one card per user. */}
       <Stack spacing={1} sx={{ display: { xs: 'flex', md: 'none' }, p: 1.5 }}>
         {message ? (
-          <Typography align="center" sx={{ py: 6, color: 'var(--color-secondary)' }}>{message}</Typography>
+          <Typography align="center" sx={{ py: 6, color: 'var(--color-secondary)' }}>
+            {message}
+          </Typography>
         ) : (
           users.map((user) => (
             <Box
               key={user.id}
-              sx={{ p: 1.5, borderRadius: 3, border: '1px solid var(--color-line)', backgroundColor: 'var(--color-overlay)', opacity: user.deletedAt ? 0.7 : 1 }}
+              sx={{
+                p: 1.5,
+                borderRadius: 3,
+                border: '1px solid var(--color-line)',
+                backgroundColor: 'var(--color-overlay)',
+                opacity: user.deletedAt ? 0.7 : 1,
+              }}
             >
               <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0 }}>
                 <UserAvatar name={user.name} />
@@ -129,7 +168,9 @@ export const UserList = ({ users, total, loading, page, rowsPerPage, authUserId,
               </Stack>
               <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1} sx={{ mt: 1.5 }}>
                 <Stack direction="row" spacing={1} alignItems="center">
-                  <Typography variant="body2" fontWeight={600}>{getRoleLabel(t, user.role)}</Typography>
+                  <Typography variant="body2" fontWeight={600}>
+                    {getRoleLabel(t, user.role)}
+                  </Typography>
                   <StatusChip user={user} />
                 </Stack>
                 <Actions user={user} isSelf={isSelf(user)} onEdit={() => onEdit(user)} onToggleActive={() => onToggleActive(user)} />

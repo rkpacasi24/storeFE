@@ -14,8 +14,7 @@ type Action =
   | { type: 'clear' }
 
 /** Never more than the stock known for the product, never less than 1. */
-const clampQuantity = (quantity: number, product: Product) =>
-  Math.max(1, Math.min(Math.floor(quantity) || 1, product.stock))
+const clampQuantity = (quantity: number, product: Product) => Math.max(1, Math.min(Math.floor(quantity) || 1, product.stock))
 
 const reducer = (lines: CartLine[], action: Action): CartLine[] => {
   switch (action.type) {
@@ -24,16 +23,10 @@ const reducer = (lines: CartLine[], action: Action): CartLine[] => {
       if (!existing) {
         return action.product.stock > 0 ? [...lines, { product: action.product, quantity: 1 }] : lines
       }
-      return lines.map((line) =>
-        line === existing ? { ...line, quantity: clampQuantity(line.quantity + 1, line.product) } : line
-      )
+      return lines.map((line) => (line === existing ? { ...line, quantity: clampQuantity(line.quantity + 1, line.product) } : line))
     }
     case 'setQuantity':
-      return lines.map((line) =>
-        line.product.id === action.productId
-          ? { ...line, quantity: clampQuantity(action.quantity, line.product) }
-          : line
-      )
+      return lines.map((line) => (line.product.id === action.productId ? { ...line, quantity: clampQuantity(action.quantity, line.product) } : line))
     case 'remove':
       return lines.filter((line) => line.product.id !== action.productId)
     case 'clear':
@@ -44,10 +37,7 @@ const reducer = (lines: CartLine[], action: Action): CartLine[] => {
 export const useCart = () => {
   const [lines, dispatch] = useReducer(reducer, [])
 
-  const total = useMemo(
-    () => fromCents(lines.reduce((acc, line) => acc + toCents(line.product.price ?? 0) * line.quantity, 0)),
-    [lines]
-  )
+  const total = useMemo(() => fromCents(lines.reduce((acc, line) => acc + toCents(line.product.price ?? 0) * line.quantity, 0)), [lines])
   const units = useMemo(() => lines.reduce((acc, line) => acc + line.quantity, 0), [lines])
 
   return {

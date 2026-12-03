@@ -67,7 +67,9 @@ export const ProductsPage = () => {
 
   return (
     <div className="p-3 sm:p-6 lg:p-8 flex flex-col gap-4">
-      <Typography component="h1" variant="h5" fontWeight={800}>{t('products.title')}</Typography>
+      <Typography component="h1" variant="h5" fontWeight={800}>
+        {t('products.title')}
+      </Typography>
 
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems={{ md: 'center' }}>
         <Button
@@ -84,7 +86,15 @@ export const ProductsPage = () => {
           value={filters.search}
           onChange={(e) => changeFilter('search', e.target.value)}
           sx={{ flex: { md: 1 }, maxWidth: { md: 360 } }}
-          slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment> } }}
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon fontSize="small" />
+                </InputAdornment>
+              ),
+            },
+          }}
           fullWidth
         />
         <Stack direction="row" spacing={1.5} sx={{ width: { xs: '100%', md: 'auto' } }}>
@@ -99,7 +109,9 @@ export const ProductsPage = () => {
           >
             <MenuItem value="">{t('products.allCategories')}</MenuItem>
             {categories.map((category) => (
-              <MenuItem key={category.id} value={String(category.id)}>{category.name}</MenuItem>
+              <MenuItem key={category.id} value={String(category.id)}>
+                {category.name}
+              </MenuItem>
             ))}
           </TextField>
           <TextField
@@ -131,13 +143,7 @@ export const ProductsPage = () => {
       />
 
       {editing !== undefined && (
-        <ProductFormModal
-          key={editing?.id ?? 'new'}
-          productId={editing?.id ?? null}
-          categories={categories}
-          onClose={closeForm}
-          onSaved={reload}
-        />
+        <ProductFormModal key={editing?.id ?? 'new'} productId={editing?.id ?? null} categories={categories} onClose={closeForm} onSaved={reload} />
       )}
 
       <ConfirmDialog

@@ -24,7 +24,9 @@ const SummaryItem = ({ icon, label, children }: { icon: ReactNode; label: string
   <Stack direction="row" spacing={1.25} alignItems="flex-start">
     <Box sx={{ color: 'var(--color-secondary)', mt: 0.3 }}>{icon}</Box>
     <Box minWidth={0}>
-      <Typography variant="caption" sx={{ color: 'var(--color-secondary)' }}>{label}</Typography>
+      <Typography variant="caption" sx={{ color: 'var(--color-secondary)' }}>
+        {label}
+      </Typography>
       <Box sx={{ color: 'var(--color-default)', fontWeight: 700 }}>{children}</Box>
     </Box>
   </Stack>
@@ -63,7 +65,16 @@ export const VoidSaleModal = ({ sale, onClose }: { sale: Sale; onClose: () => vo
   return (
     <ModalStandard isOpen onClose={pending ? () => undefined : onClose} title={t('cashRegister.void.title')}>
       <Stack spacing={2.5}>
-        <Box sx={{ display: 'flex', gap: 1.25, p: 1.75, borderRadius: 3, bgcolor: 'var(--color-error-bg)', border: '1px solid var(--color-error-border)' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            gap: 1.25,
+            p: 1.75,
+            borderRadius: 3,
+            bgcolor: 'var(--color-error-bg)',
+            border: '1px solid var(--color-error-border)',
+          }}
+        >
           <ReportProblemOutlinedIcon fontSize="small" sx={{ mt: 0.2, color: 'var(--color-error-text)' }} />
           <Box>
             <Typography sx={{ color: 'var(--color-error-text)', fontWeight: 700, fontSize: 13 }}>{t('cashRegister.void.warning')}</Typography>
@@ -76,10 +87,18 @@ export const VoidSaleModal = ({ sale, onClose }: { sale: Sale; onClose: () => vo
             {t('cashRegister.void.summaryTitle')}
           </Typography>
           <Box className="grid grid-cols-1 gap-4 rounded-3xl border border-line bg-raised p-4 sm:grid-cols-2">
-            <SummaryItem icon={<PaidOutlinedIcon fontSize="small" />} label={t('cashRegister.view.total')}>{formatMoney(sale.total_amount)}</SummaryItem>
-            <SummaryItem icon={<CalendarTodayOutlinedIcon fontSize="small" />} label={t('cashRegister.view.date')}>{formatDateTime(sale.created_at)}</SummaryItem>
-            <SummaryItem icon={<PaymentsOutlinedIcon fontSize="small" />} label={t('cashRegister.view.method')}>{sale.payment_method_name}</SummaryItem>
-            <SummaryItem icon={<PersonOutlineOutlinedIcon fontSize="small" />} label={t('cashRegister.view.seller')}>{sale.user?.name ?? '—'}</SummaryItem>
+            <SummaryItem icon={<PaidOutlinedIcon fontSize="small" />} label={t('cashRegister.view.total')}>
+              {formatMoney(sale.total_amount)}
+            </SummaryItem>
+            <SummaryItem icon={<CalendarTodayOutlinedIcon fontSize="small" />} label={t('cashRegister.view.date')}>
+              {formatDateTime(sale.created_at)}
+            </SummaryItem>
+            <SummaryItem icon={<PaymentsOutlinedIcon fontSize="small" />} label={t('cashRegister.view.method')}>
+              {sale.payment_method_name}
+            </SummaryItem>
+            <SummaryItem icon={<PersonOutlineOutlinedIcon fontSize="small" />} label={t('cashRegister.view.seller')}>
+              {sale.user?.name ?? '—'}
+            </SummaryItem>
             <Box className="sm:col-span-2">
               <SummaryItem icon={<Inventory2OutlinedIcon fontSize="small" />} label={t('cashRegister.void.products')}>
                 {sale.items.map((item) => `${item.quantity} × ${item.product_name ?? `#${item.product_id}`}`).join(', ')}
@@ -109,14 +128,18 @@ export const VoidSaleModal = ({ sale, onClose }: { sale: Sale; onClose: () => vo
             <Typography variant="caption" sx={{ color: errorMessage ? 'var(--color-error-text)' : 'var(--color-secondary)' }}>
               {errorMessage || t('cashRegister.void.reasonHelp')}
             </Typography>
-            <Typography variant="caption" sx={{ color: 'var(--color-secondary)' }}>{reason.length}/{MAX_REASON_LENGTH}</Typography>
+            <Typography variant="caption" sx={{ color: 'var(--color-secondary)' }}>
+              {reason.length}/{MAX_REASON_LENGTH}
+            </Typography>
           </Stack>
         </Box>
 
         <Divider sx={{ borderColor: 'var(--color-line)' }} />
 
         <Stack direction="row" spacing={1.5} justifyContent="flex-end">
-          <Button onClick={onClose} disabled={pending} variant="outlined" sx={secondaryOutlinedBtnSx}>{t('cashRegister.cancel')}</Button>
+          <Button onClick={onClose} disabled={pending} variant="outlined" sx={secondaryOutlinedBtnSx}>
+            {t('cashRegister.cancel')}
+          </Button>
           <Button onClick={handleConfirm} disabled={!isValid || pending} variant="contained" sx={errorFilledBtnSx}>
             {pending ? t('cashRegister.void.loading') : t('cashRegister.void.confirm')}
           </Button>

@@ -22,7 +22,9 @@ export const ShiftDrawerButton = ({ startDatetime, salesCount, onClick }: { star
     >
       <PointOfSaleOutlinedIcon sx={{ color: 'var(--color-brand)' }} />
       <Box className="min-w-0 flex-1">
-        <Typography fontWeight={800} noWrap sx={{ fontSize: '0.9rem', color: 'var(--color-default)' }}>{t('cashRegister.drawer.button')}</Typography>
+        <Typography fontWeight={800} noWrap sx={{ fontSize: '0.9rem', color: 'var(--color-default)' }}>
+          {t('cashRegister.drawer.button')}
+        </Typography>
         <Typography variant="caption" noWrap component="p" sx={{ color: 'var(--color-secondary)' }}>
           {t('cashRegister.drawer.detail', { time: formatTime(startDatetime), count: salesCount })}
         </Typography>
@@ -51,13 +53,18 @@ export const ShiftDrawer = ({ open, onClose, shift, history, compact = false }: 
       open={open}
       onClose={onClose}
       slotProps={{
-        paper: { sx: { ...drawerPaperSx, width: { xs: '100%', sm: 'min(720px, 100%)' }, maxWidth: '100%' }, 'aria-label': t('cashRegister.drawer.button') } as object,
+        paper: {
+          sx: { ...drawerPaperSx, width: { xs: '100%', sm: 'min(720px, 100%)' }, maxWidth: '100%' },
+          'aria-label': t('cashRegister.drawer.button'),
+        } as object,
         backdrop: { sx: drawerBackdropSx },
       }}
     >
       <Box className="flex h-full min-h-0 flex-col" sx={{ backgroundColor: 'var(--color-surface)', color: 'var(--color-default)' }}>
         <Box sx={{ ...drawerStickyHeaderSx, px: 2, py: 1 }} className="flex shrink-0 items-center justify-between gap-2">
-          <Typography fontWeight={800} noWrap>{t('cashRegister.drawer.button')}</Typography>
+          <Typography fontWeight={800} noWrap>
+            {t('cashRegister.drawer.button')}
+          </Typography>
           <IconButton size="small" aria-label={t('cashRegister.drawer.close')} onClick={onClose}>
             <CloseIcon fontSize="small" />
           </IconButton>

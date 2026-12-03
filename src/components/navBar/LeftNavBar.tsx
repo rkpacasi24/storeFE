@@ -40,10 +40,7 @@ export default function LeftNavBar() {
      there is no extra render with the stale group open. */
   const [syncedPath, setSyncedPath] = useState<string | null>(null)
   if (syncedPath !== asPath) {
-    const activeGroup = nav.find(
-      (entry): entry is NavGroup =>
-        entry.kind === 'group' && entry.children.some((child) => asPath === child.link)
-    )
+    const activeGroup = nav.find((entry): entry is NavGroup => entry.kind === 'group' && entry.children.some((child) => asPath === child.link))
     setSyncedPath(asPath)
     setOpenSubmenu(activeGroup ? activeGroup.text : null)
   }
@@ -58,17 +55,13 @@ export default function LeftNavBar() {
 
   return (
     <>
-      {isMenuOpen && (
-        <div className="fixed inset-0 bg-black/50 z-20 lg:hidden transition-opacity" onClick={onClose} />
-      )}
+      {isMenuOpen && <div className="fixed inset-0 bg-black/50 z-20 lg:hidden transition-opacity" onClick={onClose} />}
 
       <aside
         className={`fixed lg:static inset-y-0 left-0 z-30 flex flex-col bg-surface transition-all duration-300 ease-in-out shrink-0 ${
           isMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         } ${
-          isDesktopMenuOpen
-            ? 'w-[275px] lg:ml-2'
-            : 'w-[275px] lg:w-0 lg:opacity-0 lg:overflow-hidden lg:ml-0 lg:border-none'
+          isDesktopMenuOpen ? 'w-[275px] lg:ml-2' : 'w-[275px] lg:w-0 lg:opacity-0 lg:overflow-hidden lg:ml-0 lg:border-none'
         } shadow-[4px_0_24px_rgba(0,0,0,0.02)] dark:shadow-[4px_0_24px_rgba(0,0,0,0.25)] border-r border-line rounded-r-3xl my-2 ml-2 h-[calc(100vh-16px)]`}
       >
         <div className="w-[275px] h-full flex flex-col">
@@ -76,9 +69,7 @@ export default function LeftNavBar() {
             <div className="w-16 h-16 rounded-2xl bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-300 flex items-center justify-center">
               <StorefrontIcon fontSize="large" />
             </div>
-            <span className="font-bold tracking-tight text-default text-center">
-              {company?.name?.toLocaleUpperCase()}
-            </span>
+            <span className="font-bold tracking-tight text-default text-center">{company?.name?.toLocaleUpperCase()}</span>
           </div>
 
           <nav className="flex-1 overflow-y-auto px-4 custom-scrollbar">
@@ -88,25 +79,18 @@ export default function LeftNavBar() {
                   if (data.kind === 'header') {
                     return (
                       <li key={`header-${data.text}`} className="px-2 pt-4 pb-1 first:pt-0">
-                        <span className="text-[11px] font-bold text-muted uppercase tracking-wider">
-                          {t('navbar.sections.' + data.text)}
-                        </span>
+                        <span className="text-[11px] font-bold text-muted uppercase tracking-wider">{t('navbar.sections.' + data.text)}</span>
                       </li>
                     )
                   }
 
-                  const isActive =
-                    data.kind === 'link'
-                      ? asPath === data.link
-                      : data.children.some((child) => asPath === child.link)
+                  const isActive = data.kind === 'link' ? asPath === data.link : data.children.some((child) => asPath === child.link)
                   const isOpen = openSubmenu === data.text
                   const highlighted = isActive || isOpen
 
                   return (
                     <li key={data.text} className="relative">
-                      {isActive && (
-                        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-8 bg-green-700 rounded-r-full -ml-4" />
-                      )}
+                      {isActive && <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-8 bg-green-700 rounded-r-full -ml-4" />}
 
                       {data.kind === 'link' ? (
                         <Link
@@ -119,9 +103,7 @@ export default function LeftNavBar() {
                               : 'text-secondary hover:bg-raised hover:text-default'
                           }`}
                         >
-                          <div className={isActive ? 'text-green-700 dark:text-green-300' : 'text-muted'}>
-                            {iconMap[data.icon]}
-                          </div>
+                          <div className={isActive ? 'text-green-700 dark:text-green-300' : 'text-muted'}>{iconMap[data.icon]}</div>
                           <span className="text-sm">{t('navbar.' + data.text)}</span>
                         </Link>
                       ) : (
@@ -137,15 +119,16 @@ export default function LeftNavBar() {
                             }`}
                           >
                             <div className="flex items-center gap-3">
-                              <div className={highlighted ? 'text-green-700 dark:text-green-300' : 'text-muted'}>
-                                {iconMap[data.icon]}
-                              </div>
+                              <div className={highlighted ? 'text-green-700 dark:text-green-300' : 'text-muted'}>{iconMap[data.icon]}</div>
                               <span className="text-sm">{t('navbar.' + data.text)}</span>
                             </div>
                             {isOpen ? (
                               <ExpandMoreIcon fontSize="small" className={highlighted ? 'text-green-700 dark:text-green-300' : 'text-muted'} />
                             ) : (
-                              <KeyboardArrowRightIcon fontSize="small" className={highlighted ? 'text-green-700 dark:text-green-300' : 'text-muted'} />
+                              <KeyboardArrowRightIcon
+                                fontSize="small"
+                                className={highlighted ? 'text-green-700 dark:text-green-300' : 'text-muted'}
+                              />
                             )}
                           </button>
                           <Collapse in={isOpen} timeout="auto" unmountOnExit>
@@ -164,9 +147,7 @@ export default function LeftNavBar() {
                                           : 'text-secondary hover:text-default hover:bg-raised'
                                       }`}
                                     >
-                                      <div className={isChildActive ? 'text-green-700 dark:text-green-300' : 'text-muted'}>
-                                        {iconMap[child.icon]}
-                                      </div>
+                                      <div className={isChildActive ? 'text-green-700 dark:text-green-300' : 'text-muted'}>{iconMap[child.icon]}</div>
                                       <span className="text-sm">{t('navbar.' + child.text)}</span>
                                     </Link>
                                   </li>

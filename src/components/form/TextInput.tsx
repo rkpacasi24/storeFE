@@ -31,14 +31,7 @@ const fieldSx = {
 }
 
 /** Text field with the label above it, the shape the designs use. */
-export const TextInput = ({
-  id,
-  label,
-  errorMessage,
-  startAdornment,
-  slotProps,
-  ...rest
-}: TextInputProps) => (
+export const TextInput = ({ id, label, errorMessage, startAdornment, slotProps, ...rest }: TextInputProps) => (
   <div className="flex flex-col gap-[9px]">
     <label htmlFor={id} className="text-[13px] font-bold text-[#111a42]">
       {label}

@@ -2,12 +2,7 @@ import { api } from '../api/api'
 import type { AxiosRequestConfig } from 'axios'
 
 export const httpService = {
-  get: async <T>(
-    url: string,
-    config?: AxiosRequestConfig,
-    customError = false,
-    skipAuth = false
-  ): Promise<T> => {
+  get: async <T>(url: string, config?: AxiosRequestConfig, customError = false, skipAuth = false): Promise<T> => {
     try {
       const { data } = await api.get<T>(url, { ...config, skipAuth })
       return data
@@ -22,13 +17,7 @@ export const httpService = {
     }
   },
 
-  post: async <T>(
-    url: string,
-    body: any,
-    config?: AxiosRequestConfig,
-    customError = false,
-    skipAuth = false
-  ): Promise<T> => {
+  post: async <T>(url: string, body: any, config?: AxiosRequestConfig, customError = false, skipAuth = false): Promise<T> => {
     try {
       const { data } = await api.post<T>(url, body, { ...config, skipAuth })
       return data
@@ -43,13 +32,7 @@ export const httpService = {
     }
   },
 
-  put: async <T>(
-    url: string,
-    body: any,
-    config?: AxiosRequestConfig,
-    customError = false,
-    skipAuth = false
-  ): Promise<T> => {
+  put: async <T>(url: string, body: any, config?: AxiosRequestConfig, customError = false, skipAuth = false): Promise<T> => {
     try {
       const { data } = await api.put<T>(url, body, { ...config, skipAuth })
       return data
@@ -64,12 +47,7 @@ export const httpService = {
     }
   },
 
-  delete: async <T>(
-    url: string,
-    config?: AxiosRequestConfig,
-    customError = false,
-    skipAuth = false
-  ): Promise<T> => {
+  delete: async <T>(url: string, config?: AxiosRequestConfig, customError = false, skipAuth = false): Promise<T> => {
     try {
       const { data } = await api.delete<T>(url, { ...config, skipAuth })
       return data

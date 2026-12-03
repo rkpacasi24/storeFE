@@ -37,8 +37,7 @@ const createPersistedStore = (userId: string): UserSettingsStore =>
     )
   )
 
-const createAnonymousStore = (): UserSettingsStore =>
-  create<UserSettingsState>()(devtools(initializer, { name: `${STORAGE_PREFIX}:anonymous` }))
+const createAnonymousStore = (): UserSettingsStore => create<UserSettingsState>()(devtools(initializer, { name: `${STORAGE_PREFIX}:anonymous` }))
 
 const storeCache = new Map<string, UserSettingsStore>()
 let anonymousStore: UserSettingsStore | null = null

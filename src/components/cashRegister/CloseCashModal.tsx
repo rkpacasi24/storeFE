@@ -22,14 +22,37 @@ import { usePaymentMethodName } from './usePaymentMethodName'
 const SummaryCard = ({ label, value, icon, negative = false }: { label: string; value: number; icon: ReactElement; negative?: boolean }) => {
   const accent = negative ? 'var(--color-error-text)' : 'var(--color-success-text)'
   return (
-    <Box sx={{ p: 1, borderRadius: 2, border: `1px solid color-mix(in srgb, ${accent} 30%, transparent)`, backgroundColor: `color-mix(in srgb, ${accent} 8%, var(--color-surface))` }}>
+    <Box
+      sx={{
+        p: 1,
+        borderRadius: 2,
+        border: `1px solid color-mix(in srgb, ${accent} 30%, transparent)`,
+        backgroundColor: `color-mix(in srgb, ${accent} 8%, var(--color-surface))`,
+      }}
+    >
       <Stack direction="row" alignItems="center" spacing={1}>
-        <Box sx={{ width: 28, height: 28, borderRadius: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: accent, backgroundColor: `color-mix(in srgb, ${accent} 15%, transparent)` }}>
+        <Box
+          sx={{
+            width: 28,
+            height: 28,
+            borderRadius: 1,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+            color: accent,
+            backgroundColor: `color-mix(in srgb, ${accent} 15%, transparent)`,
+          }}
+        >
           {icon}
         </Box>
         <Box sx={{ minWidth: 0 }}>
-          <Typography variant="caption" display="block" lineHeight={1.1} noWrap sx={{ color: 'var(--color-secondary)' }}>{label}</Typography>
-          <Typography fontWeight={700} fontSize="0.9rem" lineHeight={1.3} noWrap sx={{ color: accent }}>{formatMoney(value)}</Typography>
+          <Typography variant="caption" display="block" lineHeight={1.1} noWrap sx={{ color: 'var(--color-secondary)' }}>
+            {label}
+          </Typography>
+          <Typography fontWeight={700} fontSize="0.9rem" lineHeight={1.3} noWrap sx={{ color: accent }}>
+            {formatMoney(value)}
+          </Typography>
         </Box>
       </Stack>
     </Box>
@@ -104,7 +127,11 @@ export const CloseCashModal = ({ shift, onClose }: CloseCashModalProps) => {
         <form onSubmit={handleSubmit} noValidate>
           <Stack spacing={1.5}>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 1 }}>
-              <SummaryCard label={t('cashRegister.close.totalExpected')} value={totalExpected} icon={<AccountBalanceWalletOutlinedIcon fontSize="small" />} />
+              <SummaryCard
+                label={t('cashRegister.close.totalExpected')}
+                value={totalExpected}
+                icon={<AccountBalanceWalletOutlinedIcon fontSize="small" />}
+              />
               <SummaryCard label={t('cashRegister.close.totalDeclared')} value={totalDeclared} icon={<ReceiptLongIcon fontSize="small" />} />
               <SummaryCard
                 label={t('cashRegister.close.difference')}
@@ -121,16 +148,49 @@ export const CloseCashModal = ({ shift, onClose }: CloseCashModalProps) => {
                 const code = method.payment_method_code
                 const counted = amounts[code]
                 const diff = counted === undefined ? null : fromCents(toCents(counted) - toCents(method.expected))
-                const diffColor = diff === null || diff === 0 ? 'var(--color-secondary)' : diff > 0 ? 'var(--color-success-text)' : 'var(--color-error-text)'
-                const diffBg = diff === null || diff === 0 ? 'var(--color-overlay)' : diff > 0 ? 'var(--color-success-soft)' : 'color-mix(in srgb, var(--color-error-text) 10%, transparent)'
+                const diffColor =
+                  diff === null || diff === 0 ? 'var(--color-secondary)' : diff > 0 ? 'var(--color-success-text)' : 'var(--color-error-text)'
+                const diffBg =
+                  diff === null || diff === 0
+                    ? 'var(--color-overlay)'
+                    : diff > 0
+                      ? 'var(--color-success-soft)'
+                      : 'color-mix(in srgb, var(--color-error-text) 10%, transparent)'
 
                 return (
-                  <Paper key={code} variant="outlined" sx={{ p: 1.5, borderRadius: 2, bgcolor: 'var(--color-raised)', borderColor: 'var(--color-line)', display: 'flex', flexDirection: 'column', gap: 1.25 }}>
+                  <Paper
+                    key={code}
+                    variant="outlined"
+                    sx={{
+                      p: 1.5,
+                      borderRadius: 2,
+                      bgcolor: 'var(--color-raised)',
+                      borderColor: 'var(--color-line)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 1.25,
+                    }}
+                  >
                     <Stack direction="row" alignItems="center" spacing={1}>
-                      <Box sx={{ width: 28, height: 28, borderRadius: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: 'var(--color-overlay)', border: '1px solid var(--color-line)', color: 'var(--color-default)', flexShrink: 0 }}>
+                      <Box
+                        sx={{
+                          width: 28,
+                          height: 28,
+                          borderRadius: 1,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          bgcolor: 'var(--color-overlay)',
+                          border: '1px solid var(--color-line)',
+                          color: 'var(--color-default)',
+                          flexShrink: 0,
+                        }}
+                      >
                         <PaymentMethodIcon code={code} fontSize="small" />
                       </Box>
-                      <Typography fontWeight={700} fontSize="0.88rem">{methodName(code)}</Typography>
+                      <Typography fontWeight={700} fontSize="0.88rem">
+                        {methodName(code)}
+                      </Typography>
                     </Stack>
 
                     <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 1.5 }}>
@@ -140,7 +200,16 @@ export const CloseCashModal = ({ shift, onClose }: CloseCashModalProps) => {
                         { label: t('cashRegister.close.expenses'), value: method.expenses + method.refunds },
                       ].map(({ label, value }) => (
                         <Box key={label} sx={{ minWidth: 0 }}>
-                          <Typography variant="caption" fontWeight={600} display="block" lineHeight={1.3} noWrap sx={{ color: 'var(--color-secondary)' }}>{label}</Typography>
+                          <Typography
+                            variant="caption"
+                            fontWeight={600}
+                            display="block"
+                            lineHeight={1.3}
+                            noWrap
+                            sx={{ color: 'var(--color-secondary)' }}
+                          >
+                            {label}
+                          </Typography>
                           <Typography variant="body2">{formatMoney(value)}</Typography>
                         </Box>
                       ))}
@@ -166,14 +235,34 @@ export const CloseCashModal = ({ shift, onClose }: CloseCashModalProps) => {
                       slotProps={{ htmlInput: { maxLength: 255 } }}
                     />
 
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, px: 1.25, py: 0.75, borderRadius: 1.5, bgcolor: diffBg, mt: 'auto' }}>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 1.5,
+                        px: 1.25,
+                        py: 0.75,
+                        borderRadius: 1.5,
+                        bgcolor: diffBg,
+                        mt: 'auto',
+                      }}
+                    >
                       <Box sx={{ minWidth: 0 }}>
-                        <Typography variant="caption" display="block" lineHeight={1.3} sx={{ color: 'var(--color-secondary)' }}>{t('cashRegister.close.expected')}</Typography>
-                        <Typography variant="body2" fontWeight={700}>{formatMoney(method.expected)}</Typography>
+                        <Typography variant="caption" display="block" lineHeight={1.3} sx={{ color: 'var(--color-secondary)' }}>
+                          {t('cashRegister.close.expected')}
+                        </Typography>
+                        <Typography variant="body2" fontWeight={700}>
+                          {formatMoney(method.expected)}
+                        </Typography>
                       </Box>
                       <Box sx={{ minWidth: 0, textAlign: 'right' }}>
-                        <Typography variant="caption" display="block" lineHeight={1.3} sx={{ color: 'var(--color-secondary)' }}>{t('cashRegister.close.difference')}</Typography>
-                        <Typography variant="body2" fontWeight={700} sx={{ color: diffColor }}>{diff === null ? '—' : formatMoney(diff)}</Typography>
+                        <Typography variant="caption" display="block" lineHeight={1.3} sx={{ color: 'var(--color-secondary)' }}>
+                          {t('cashRegister.close.difference')}
+                        </Typography>
+                        <Typography variant="body2" fontWeight={700} sx={{ color: diffColor }}>
+                          {diff === null ? '—' : formatMoney(diff)}
+                        </Typography>
                       </Box>
                     </Box>
                   </Paper>
@@ -193,8 +282,12 @@ export const CloseCashModal = ({ shift, onClose }: CloseCashModalProps) => {
             />
 
             <Stack direction="row" justifyContent="flex-end" spacing={1}>
-              <Button variant="outlined" onClick={onClose} disabled={saving} sx={secondaryOutlinedBtnSx}>{t('cashRegister.cancel')}</Button>
-              <Button variant="contained" type="submit" disabled={saving} sx={brandFilledBtnSx}>{t('cashRegister.close.submit')}</Button>
+              <Button variant="outlined" onClick={onClose} disabled={saving} sx={secondaryOutlinedBtnSx}>
+                {t('cashRegister.cancel')}
+              </Button>
+              <Button variant="contained" type="submit" disabled={saving} sx={brandFilledBtnSx}>
+                {t('cashRegister.close.submit')}
+              </Button>
             </Stack>
           </Stack>
         </form>

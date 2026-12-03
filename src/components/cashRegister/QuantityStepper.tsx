@@ -17,13 +17,25 @@ export const QuantityStepper = ({ quantity, onChange, max }: QuantityStepperProp
 
   return (
     <div className="flex items-center justify-center gap-1">
-      <IconButton size="small" disabled={quantity <= 1} onClick={() => onChange(quantity - 1)} sx={buttonSx} aria-label={t('cashRegister.cart.decrease')}>
+      <IconButton
+        size="small"
+        disabled={quantity <= 1}
+        onClick={() => onChange(quantity - 1)}
+        sx={buttonSx}
+        aria-label={t('cashRegister.cart.decrease')}
+      >
         <RemoveIcon sx={{ fontSize: 16 }} />
       </IconButton>
       <Typography fontWeight={700} sx={{ minWidth: '2.5ch', textAlign: 'center', fontSize: '0.875rem' }}>
         {quantity}
       </Typography>
-      <IconButton size="small" disabled={quantity >= max} onClick={() => onChange(quantity + 1)} sx={buttonSx} aria-label={t('cashRegister.cart.increase')}>
+      <IconButton
+        size="small"
+        disabled={quantity >= max}
+        onClick={() => onChange(quantity + 1)}
+        sx={buttonSx}
+        aria-label={t('cashRegister.cart.increase')}
+      >
         <AddIcon sx={{ fontSize: 16 }} />
       </IconButton>
     </div>

@@ -175,7 +175,9 @@ export const SaleCartTable = ({ cart }: SaleCartTableProps) => {
       <Box className="@container shrink-0 space-y-2 border-t border-line p-3" sx={{ backgroundColor: 'var(--color-raised)' }}>
         <Box className="flex items-baseline justify-between">
           <Typography fontWeight={700}>{t('cashRegister.cart.total', { count: cart.units })}</Typography>
-          <Typography fontWeight={800} sx={{ fontSize: '1.15rem' }}>{formatMoney(cart.total)}</Typography>
+          <Typography fontWeight={800} sx={{ fontSize: '1.15rem' }}>
+            {formatMoney(cart.total)}
+          </Typography>
         </Box>
 
         {/* By the cart's own width: in the half-screen column four buttons do not fit in one row. */}

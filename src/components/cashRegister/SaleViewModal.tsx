@@ -7,8 +7,12 @@ import { ModalStandard } from '../shared/ModalStandard'
 
 const Detail = ({ label, value }: { label: string; value: string }) => (
   <Box sx={{ minWidth: 0 }}>
-    <Typography variant="caption" sx={{ color: 'var(--color-secondary)' }}>{label}</Typography>
-    <Typography fontWeight={700} sx={{ color: 'var(--color-default)', wordBreak: 'break-word' }}>{value}</Typography>
+    <Typography variant="caption" sx={{ color: 'var(--color-secondary)' }}>
+      {label}
+    </Typography>
+    <Typography fontWeight={700} sx={{ color: 'var(--color-default)', wordBreak: 'break-word' }}>
+      {value}
+    </Typography>
   </Box>
 )
 
@@ -23,7 +27,11 @@ export const SaleViewModal = ({ sale, onClose }: { sale: Sale; onClose: () => vo
         <Box className="flex justify-center">
           <Chip
             label={voided ? t('cashRegister.status.VOIDED') : t('cashRegister.status.VALID')}
-            sx={{ fontWeight: 700, color: voided ? 'var(--color-error-text)' : 'var(--color-success-text)', backgroundColor: voided ? 'var(--color-error-bg)' : 'var(--color-success-bg)' }}
+            sx={{
+              fontWeight: 700,
+              color: voided ? 'var(--color-error-text)' : 'var(--color-success-text)',
+              backgroundColor: voided ? 'var(--color-error-bg)' : 'var(--color-success-bg)',
+            }}
           />
         </Box>
         <Box className="grid grid-cols-2 gap-3 rounded-3xl border border-line bg-raised p-4">
@@ -37,7 +45,9 @@ export const SaleViewModal = ({ sale, onClose }: { sale: Sale; onClose: () => vo
           {sale.items.map((item) => (
             <Box key={item.id} className="flex items-center justify-between gap-3 border-b border-line px-3 py-2 last:border-b-0">
               <Box sx={{ minWidth: 0 }}>
-                <Typography fontWeight={600} noWrap>{item.product_name ?? `#${item.product_id}`}</Typography>
+                <Typography fontWeight={600} noWrap>
+                  {item.product_name ?? `#${item.product_id}`}
+                </Typography>
                 <Typography variant="caption" sx={{ color: 'var(--color-secondary)' }}>
                   {item.quantity} × {formatMoney(item.unit_price)}
                 </Typography>

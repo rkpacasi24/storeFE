@@ -197,7 +197,9 @@ export const UserFormModal = ({ userId, isSelf, onClose, onSaved }: UserFormModa
               fullWidth
             >
               {ROLES.map((role) => (
-                <MenuItem key={role} value={role}>{getRoleLabel(t, role)}</MenuItem>
+                <MenuItem key={role} value={role}>
+                  {getRoleLabel(t, role)}
+                </MenuItem>
               ))}
             </TextField>
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>

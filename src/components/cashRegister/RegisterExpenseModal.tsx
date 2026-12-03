@@ -36,7 +36,15 @@ interface RegisterExpenseModalProps {
 const refundSaveBtnSx = outlinedToneBtnSx('refund', { ...outlinedActionBtnSx, minHeight: 56, width: '100%' })
 
 /** "Registrar gasto": a common expense or the refund of a sale voided after its shift closed. */
-export const RegisterExpenseModal = ({ shiftId, expenses, total, loadingExpenses, pendingRefunds, initialRefundSale = null, onClose }: RegisterExpenseModalProps) => {
+export const RegisterExpenseModal = ({
+  shiftId,
+  expenses,
+  total,
+  loadingExpenses,
+  pendingRefunds,
+  initialRefundSale = null,
+  onClose,
+}: RegisterExpenseModalProps) => {
   const { t } = useTranslation()
   const methodName = usePaymentMethodName()
   const [paymentMethods, refresh] = useShiftStore(useShallow((state) => [state.paymentMethods, state.refresh]))
@@ -136,7 +144,9 @@ export const RegisterExpenseModal = ({ shiftId, expenses, total, loadingExpenses
               <span className="flex items-center gap-1.5">
                 {t('cashRegister.expense.refund')}
                 {pendingRefunds.length > 0 && (
-                  <span className="min-w-5 rounded-full border border-warning-border bg-warning-bg px-1.5 text-xs text-warning-text">{pendingRefunds.length}</span>
+                  <span className="min-w-5 rounded-full border border-warning-border bg-warning-bg px-1.5 text-xs text-warning-text">
+                    {pendingRefunds.length}
+                  </span>
                 )}
               </span>
             }
@@ -153,11 +163,17 @@ export const RegisterExpenseModal = ({ shiftId, expenses, total, loadingExpenses
                 value={refundSaleId}
                 onChange={(event) => selectRefundSale(Number(event.target.value))}
                 error={Boolean(errors.sale)}
-                helperText={errors.sale || (pendingRefunds.length === 0 ? t('cashRegister.expense.noPendingRefunds') : t('cashRegister.expense.refundHint'))}
+                helperText={
+                  errors.sale || (pendingRefunds.length === 0 ? t('cashRegister.expense.noPendingRefunds') : t('cashRegister.expense.refundHint'))
+                }
               >
                 {pendingRefunds.map((sale) => (
                   <MenuItem key={sale.id} value={sale.id}>
-                    {t('cashRegister.expense.saleOption', { id: sale.id, total: formatMoney(sale.total_amount), date: formatDateTime(sale.void?.voided_at) })}
+                    {t('cashRegister.expense.saleOption', {
+                      id: sale.id,
+                      total: formatMoney(sale.total_amount),
+                      date: formatDateTime(sale.void?.voided_at),
+                    })}
                   </MenuItem>
                 ))}
               </TextField>
@@ -200,9 +216,18 @@ export const RegisterExpenseModal = ({ shiftId, expenses, total, loadingExpenses
           )}
 
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems="flex-start">
-            <TextField select fullWidth label={t('cashRegister.expense.method')} value={method} onChange={(event) => setMethod(event.target.value)} sx={{ flex: 1 }}>
+            <TextField
+              select
+              fullWidth
+              label={t('cashRegister.expense.method')}
+              value={method}
+              onChange={(event) => setMethod(event.target.value)}
+              sx={{ flex: 1 }}
+            >
               {paymentMethods.map((item) => (
-                <MenuItem key={item.code} value={item.code}>{item.name}</MenuItem>
+                <MenuItem key={item.code} value={item.code}>
+                  {item.name}
+                </MenuItem>
               ))}
             </TextField>
             <Box sx={{ flex: 1, width: '100%' }}>
@@ -223,12 +248,18 @@ export const RegisterExpenseModal = ({ shiftId, expenses, total, loadingExpenses
 
         <Stack direction="row" alignItems="baseline" justifyContent="space-between" sx={{ mb: 1 }}>
           <Typography fontWeight={800}>{t('cashRegister.expense.listTitle')}</Typography>
-          <Typography variant="caption" sx={{ color: 'var(--color-secondary)' }}>{formatMoney(total)}</Typography>
+          <Typography variant="caption" sx={{ color: 'var(--color-secondary)' }}>
+            {formatMoney(total)}
+          </Typography>
         </Stack>
         {loadingExpenses ? (
-          <Typography align="center" sx={{ py: 3, color: 'var(--color-secondary)' }}>{t('cashRegister.loading')}</Typography>
+          <Typography align="center" sx={{ py: 3, color: 'var(--color-secondary)' }}>
+            {t('cashRegister.loading')}
+          </Typography>
         ) : expenses.length === 0 ? (
-          <Typography align="center" sx={{ py: 3, color: 'var(--color-secondary)' }}>{t('cashRegister.expense.empty')}</Typography>
+          <Typography align="center" sx={{ py: 3, color: 'var(--color-secondary)' }}>
+            {t('cashRegister.expense.empty')}
+          </Typography>
         ) : (
           <Stack spacing={0.8}>
             {expenses.map((expense) => {
@@ -246,7 +277,20 @@ export const RegisterExpenseModal = ({ shiftId, expenses, total, loadingExpenses
                     backgroundColor: expense.is_refund ? 'var(--color-refund-soft)' : 'var(--color-warning-bg)',
                   }}
                 >
-                  <Box sx={{ width: 28, height: 28, borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, border: '1px solid var(--color-line)', backgroundColor: 'var(--color-surface)', color: 'var(--color-secondary)' }}>
+                  <Box
+                    sx={{
+                      width: 28,
+                      height: 28,
+                      borderRadius: '8px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                      border: '1px solid var(--color-line)',
+                      backgroundColor: 'var(--color-surface)',
+                      color: 'var(--color-secondary)',
+                    }}
+                  >
                     {expense.is_refund ? <UndoIcon fontSize="small" /> : <PaymentMethodIcon code={expense.payment_method_code} fontSize="small" />}
                   </Box>
                   <Box sx={{ minWidth: 0, flex: 1 }}>
@@ -258,7 +302,9 @@ export const RegisterExpenseModal = ({ shiftId, expenses, total, loadingExpenses
                       {expense.is_refund && ` · ${t('cashRegister.expense.refundTag')}`}
                     </Typography>
                   </Box>
-                  <Typography fontWeight={800} noWrap sx={{ fontSize: '0.875rem' }}>−{formatMoney(expense.amount)}</Typography>
+                  <Typography fontWeight={800} noWrap sx={{ fontSize: '0.875rem' }}>
+                    −{formatMoney(expense.amount)}
+                  </Typography>
                   <DeleteActionIcon onClick={() => setToDelete(expense)} tooltip={t('cashRegister.expense.delete')} />
                 </Box>
               )

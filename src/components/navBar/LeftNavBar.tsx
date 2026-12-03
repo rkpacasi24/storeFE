@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router'
 import { Collapse } from '@mui/material'
 import HomeIcon from '@mui/icons-material/Home'
 import PointOfSaleIcon from '@mui/icons-material/PointOfSale'
+import PeopleIcon from '@mui/icons-material/People'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight'
 import StorefrontIcon from '@mui/icons-material/Storefront'
@@ -10,12 +11,13 @@ import { useShallow } from 'zustand/shallow'
 import { useTranslation } from 'react-i18next'
 import { useLeftNavBarStore } from '../../store/leftNavBar'
 import { useAuthStore } from '../../store/auth'
-import { type NavGroup, NAV } from '../../constants/siteLinks'
+import { type NavGroup, navForRole } from '../../constants/siteLinks'
 
 /** Icons referenced by name from siteLinks. Add new ones here as the menu grows. */
 const iconMap: Record<string, JSX.Element> = {
   HomeIcon: <HomeIcon fontSize="small" />,
   PointOfSaleIcon: <PointOfSaleIcon fontSize="small" />,
+  PeopleIcon: <PeopleIcon fontSize="small" />,
 }
 
 const LG_BREAKPOINT = 1024
@@ -29,13 +31,14 @@ export default function LeftNavBar() {
   const { t } = useTranslation()
   const location = useLocation()
   const asPath = '/' + location.pathname.split('/')[1]
+  const nav = navForRole(user?.role ?? '')
 
   /* Opens the group that holds the current page whenever the page changes
      (reload, search jump). Adjusted during render rather than in an effect, so
      there is no extra render with the stale group open. */
   const [syncedPath, setSyncedPath] = useState<string | null>(null)
   if (syncedPath !== asPath) {
-    const activeGroup = NAV.find(
+    const activeGroup = nav.find(
       (entry): entry is NavGroup =>
         entry.kind === 'group' && entry.children.some((child) => asPath === child.link)
     )
@@ -79,7 +82,7 @@ export default function LeftNavBar() {
           <nav className="flex-1 overflow-y-auto px-4 custom-scrollbar">
             <ul className="space-y-1">
               {user &&
-                NAV.map((data) => {
+                nav.map((data) => {
                   if (data.kind === 'header') {
                     return (
                       <li key={`header-${data.text}`} className="px-2 pt-4 pb-1 first:pt-0">

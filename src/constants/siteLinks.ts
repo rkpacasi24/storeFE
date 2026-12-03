@@ -1,10 +1,13 @@
 import { ROUTES } from './routes'
+import { ROLE_ADMIN } from './roles'
 
 export type NavLeaf = {
   kind: 'link'
   text: string
   link: string
   icon: string
+  /** Roles that see the link; every role when left out. */
+  roles?: string[]
 }
 
 export type NavGroup = {
@@ -24,10 +27,23 @@ export type NavEntry = NavLeaf | NavGroup | NavHeader
 const ITEMS = {
   home: { kind: 'link', text: 'home', link: ROUTES.HOME, icon: 'HomeIcon' },
   cashRegister: { kind: 'link', text: 'cashRegister', link: ROUTES.CASH_REGISTER, icon: 'PointOfSaleIcon' },
+  users: { kind: 'link', text: 'users', link: ROUTES.USERS, icon: 'PeopleIcon', roles: [ROLE_ADMIN] },
 } satisfies Record<string, NavLeaf>
 
-/** Menu shared by every role. Order matters: the first link is the landing page. */
-export const NAV: NavEntry[] = [ITEMS.home, ITEMS.cashRegister]
+/** Menu of every role; a link with `roles` is shown only to them. Order matters: the first link is the landing page. */
+export const NAV: NavEntry[] = [ITEMS.home, ITEMS.cashRegister, ITEMS.users]
+
+/** The menu `role` sees: links (and group children) of other roles are left out, and empty groups with them. */
+export const navForRole = (role: string): NavEntry[] =>
+  NAV.flatMap((entry): NavEntry[] => {
+    const visible = (leaf: NavLeaf) => !leaf.roles || leaf.roles.includes(role)
+    if (entry.kind === 'link') return visible(entry) ? [entry] : []
+    if (entry.kind === 'group') {
+      const children = entry.children.filter(visible)
+      return children.length ? [{ ...entry, children }] : []
+    }
+    return [entry]
+  })
 
 export const flattenNav = (entries: NavEntry[]): NavLeaf[] =>
   entries.flatMap((entry) => {

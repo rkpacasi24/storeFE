@@ -22,41 +22,68 @@ function AppRouter() {
     <Routes>
       <Route path="/" element={<Navigate to={ROUTES.LOGIN} replace />} />
 
-      <Route path={ROUTES.LOGIN} element={<PublicRoute><AuthLayout /></PublicRoute>}>
+      <Route
+        path={ROUTES.LOGIN}
+        element={
+          <PublicRoute>
+            <AuthLayout />
+          </PublicRoute>
+        }
+      >
         <Route index element={<LoginPage />} />
       </Route>
 
       <Route
         path={ROUTES.HOME}
-        element={<PrivateRoute allowedRoles={[ROLE_ADMIN, ROLE_SELLER]}><DashboardLayout /></PrivateRoute>}
+        element={
+          <PrivateRoute allowedRoles={[ROLE_ADMIN, ROLE_SELLER]}>
+            <DashboardLayout />
+          </PrivateRoute>
+        }
       >
         <Route index element={<HomePage />} />
       </Route>
 
       <Route
         path={ROUTES.CASH_REGISTER}
-        element={<PrivateRoute allowedRoles={[ROLE_ADMIN, ROLE_SELLER]}><DashboardLayout /></PrivateRoute>}
+        element={
+          <PrivateRoute allowedRoles={[ROLE_ADMIN, ROLE_SELLER]}>
+            <DashboardLayout />
+          </PrivateRoute>
+        }
       >
         <Route index element={<CashRegisterPage />} />
       </Route>
 
       <Route
         path={ROUTES.PRODUCTS}
-        element={<PrivateRoute allowedRoles={[ROLE_ADMIN]}><DashboardLayout /></PrivateRoute>}
+        element={
+          <PrivateRoute allowedRoles={[ROLE_ADMIN]}>
+            <DashboardLayout />
+          </PrivateRoute>
+        }
       >
         <Route index element={<ProductsPage />} />
       </Route>
 
       <Route
         path={ROUTES.USERS}
-        element={<PrivateRoute allowedRoles={[ROLE_ADMIN]}><DashboardLayout /></PrivateRoute>}
+        element={
+          <PrivateRoute allowedRoles={[ROLE_ADMIN]}>
+            <DashboardLayout />
+          </PrivateRoute>
+        }
       >
         <Route index element={<UsersPage />} />
       </Route>
 
       <Route
         path={ROUTES.CHANGE_PASSWORD}
-        element={<PrivateRoute allowedRoles={[ROLE_ADMIN, ROLE_SELLER]}><DashboardLayout /></PrivateRoute>}
+        element={
+          <PrivateRoute allowedRoles={[ROLE_ADMIN, ROLE_SELLER]}>
+            <DashboardLayout />
+          </PrivateRoute>
+        }
       >
         <Route index element={<ChangePasswordPage />} />
       </Route>

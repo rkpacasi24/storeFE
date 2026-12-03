@@ -18,9 +18,7 @@ const LG_BREAKPOINT = 1024
 
 export default function TopBar() {
   const user = useAuthStore((state) => state.user)
-  const [onChange, toggleDesktopMenu] = useLeftNavBarStore(
-    useShallow((state) => [state.onChange, state.toggleDesktopMenu])
-  )
+  const [onChange, toggleDesktopMenu] = useLeftNavBarStore(useShallow((state) => [state.onChange, state.toggleDesktopMenu]))
   const [anchorElUser, setAnchorElUser] = useState<null | HTMLElement>(null)
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -41,11 +39,14 @@ export default function TopBar() {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-
   const searchResults = useMemo(() => {
     if (!searchQuery.trim()) return []
     const lowerQuery = searchQuery.toLowerCase()
-    return NAV_LINKS.filter((item) => t('navbar.' + item.text).toLowerCase().includes(lowerQuery))
+    return NAV_LINKS.filter((item) =>
+      t('navbar.' + item.text)
+        .toLowerCase()
+        .includes(lowerQuery)
+    )
   }, [searchQuery, t])
 
   const handleSelectResult = (link: string) => {

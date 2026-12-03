@@ -16,11 +16,7 @@ interface ModalStandardProps {
 
 /** The gym's standard modal: blurred backdrop, close button at the top right and a centred title. */
 export const ModalStandard = ({ isOpen, onClose, title, children, width, padding, titleAlign = 'center' }: ModalStandardProps) => (
-  <Modal
-    open={isOpen}
-    onClose={onClose}
-    slotProps={{ backdrop: { sx: { backgroundColor: 'rgba(15, 23, 42, 0.5)', backdropFilter: 'blur(3px)' } } }}
-  >
+  <Modal open={isOpen} onClose={onClose} slotProps={{ backdrop: { sx: { backgroundColor: 'rgba(15, 23, 42, 0.5)', backdropFilter: 'blur(3px)' } } }}>
     <Box
       sx={{
         ...modalBoxSx,
@@ -43,11 +39,7 @@ export const ModalStandard = ({ isOpen, onClose, title, children, width, padding
       >
         <CloseIcon />
       </IconButton>
-      <Typography
-        variant="h6"
-        component="h2"
-        sx={{ fontWeight: 'bold', textAlign: titleAlign, color: 'inherit', px: 5, mb: 2 }}
-      >
+      <Typography variant="h6" component="h2" sx={{ fontWeight: 'bold', textAlign: titleAlign, color: 'inherit', px: 5, mb: 2 }}>
         {title}
       </Typography>
       {children}

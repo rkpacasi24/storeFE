@@ -6,9 +6,7 @@ interface UserAvatarProps {
 }
 
 const UserAvatar = ({ name }: UserAvatarProps) => (
-  <div className="style-avatar">
-    {name?.trim() ? getInitials(name) : <PersonIcon fontSize="small" />}
-  </div>
+  <div className="style-avatar">{name?.trim() ? getInitials(name) : <PersonIcon fontSize="small" />}</div>
 )
 
 export default UserAvatar

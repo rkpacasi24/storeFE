@@ -58,7 +58,9 @@ export const UsersPage = () => {
 
   return (
     <div className="p-3 sm:p-6 lg:p-8 flex flex-col gap-4">
-      <Typography component="h1" variant="h5" fontWeight={800}>{t('users.title')}</Typography>
+      <Typography component="h1" variant="h5" fontWeight={800}>
+        {t('users.title')}
+      </Typography>
 
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems={{ md: 'center' }}>
         <Button
@@ -75,7 +77,15 @@ export const UsersPage = () => {
           value={filters.search}
           onChange={(e) => changeFilter('search', e.target.value)}
           sx={{ flex: { md: 1 }, maxWidth: { md: 360 } }}
-          slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment> } }}
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon fontSize="small" />
+                </InputAdornment>
+              ),
+            },
+          }}
           fullWidth
         />
         <Stack direction="row" spacing={1.5} sx={{ width: { xs: '100%', md: 'auto' } }}>
@@ -90,7 +100,9 @@ export const UsersPage = () => {
           >
             <MenuItem value="">{t('users.allRoles')}</MenuItem>
             {[ROLE_ADMIN, ROLE_SELLER].map((role) => (
-              <MenuItem key={role} value={role}>{getRoleLabel(t, role)}</MenuItem>
+              <MenuItem key={role} value={role}>
+                {getRoleLabel(t, role)}
+              </MenuItem>
             ))}
           </TextField>
           <TextField

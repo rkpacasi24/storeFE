@@ -62,7 +62,9 @@ export const CashRegisterPage = () => {
     return (
       <Box className="flex flex-col items-center gap-3 p-8 text-center">
         <Typography sx={{ color: 'var(--color-error-text)' }}>{t('cashRegister.loadError')}</Typography>
-        <Button variant="outlined" onClick={() => void load()} sx={secondaryOutlinedBtnSx}>{t('cashRegister.retry')}</Button>
+        <Button variant="outlined" onClick={() => void load()} sx={secondaryOutlinedBtnSx}>
+          {t('cashRegister.retry')}
+        </Button>
       </Box>
     )
   }

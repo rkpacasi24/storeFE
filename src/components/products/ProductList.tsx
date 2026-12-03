@@ -31,14 +31,23 @@ const StatusChip = ({ product }: { product: Product }) => {
     <Chip
       size="small"
       label={t(active ? 'products.active' : 'products.inactive')}
-      sx={{ height: 22, fontSize: 11, fontWeight: 700, borderRadius: 999, color: accent, backgroundColor: `color-mix(in srgb, ${accent} 14%, transparent)` }}
+      sx={{
+        height: 22,
+        fontSize: 11,
+        fontWeight: 700,
+        borderRadius: 999,
+        color: accent,
+        backgroundColor: `color-mix(in srgb, ${accent} 14%, transparent)`,
+      }}
     />
   )
 }
 
 /** Stock in red when it ran out: the sale screen cannot sell it. */
 const StockText = ({ stock }: { stock: number }) => (
-  <Box component="span" sx={{ fontWeight: 600, color: stock > 0 ? 'inherit' : 'var(--color-error-text)' }}>{stock}</Box>
+  <Box component="span" sx={{ fontWeight: 600, color: stock > 0 ? 'inherit' : 'var(--color-error-text)' }}>
+    {stock}
+  </Box>
 )
 
 const Actions = ({ product, onEdit, onToggleActive }: { product: Product; onEdit: () => void; onToggleActive: () => void }) => {
@@ -46,7 +55,11 @@ const Actions = ({ product, onEdit, onToggleActive }: { product: Product; onEdit
   return (
     <Stack direction="row" spacing={1} justifyContent="center">
       {/* The backend refuses to edit an inactive product: it is reactivated first. */}
-      <EditActionIcon onClick={onEdit} tooltip={product.deleted_at ? t('products.editInactive') : t('products.edit')} disabled={Boolean(product.deleted_at)} />
+      <EditActionIcon
+        onClick={onEdit}
+        tooltip={product.deleted_at ? t('products.editInactive') : t('products.edit')}
+        disabled={Boolean(product.deleted_at)}
+      />
       {product.deleted_at ? (
         <RestoreActionIcon onClick={onToggleActive} tooltip={t('products.restore')} />
       ) : (
@@ -57,7 +70,17 @@ const Actions = ({ product, onEdit, onToggleActive }: { product: Product; onEdit
 }
 
 /** Products as a table from `md` up and as cards on phones, sharing pagination and actions. */
-export const ProductList = ({ products, total, loading, page, rowsPerPage, onPageChange, onRowsPerPageChange, onEdit, onToggleActive }: ProductListProps) => {
+export const ProductList = ({
+  products,
+  total,
+  loading,
+  page,
+  rowsPerPage,
+  onPageChange,
+  onRowsPerPageChange,
+  onEdit,
+  onToggleActive,
+}: ProductListProps) => {
   const { t } = useTranslation()
   const categoryName = (product: Product) => product.category?.name ?? t('products.noCategory')
 
@@ -66,7 +89,13 @@ export const ProductList = ({ products, total, loading, page, rowsPerPage, onPag
   return (
     <Paper
       variant="outlined"
-      sx={{ borderRadius: 4, borderColor: 'var(--color-line)', overflow: 'hidden', background: 'var(--color-surface)', color: 'var(--color-default)' }}
+      sx={{
+        borderRadius: 4,
+        borderColor: 'var(--color-line)',
+        overflow: 'hidden',
+        background: 'var(--color-surface)',
+        color: 'var(--color-default)',
+      }}
     >
       {/* Desktop and tablet: table. */}
       <TableContainer sx={{ display: { xs: 'none', md: 'block' } }}>
@@ -90,7 +119,9 @@ export const ProductList = ({ products, total, loading, page, rowsPerPage, onPag
           <TableBody>
             {message ? (
               <TableRow>
-                <TableCell colSpan={COLUMNS.length} align="center" sx={{ py: 6, color: 'var(--color-secondary)' }}>{message}</TableCell>
+                <TableCell colSpan={COLUMNS.length} align="center" sx={{ py: 6, color: 'var(--color-secondary)' }}>
+                  {message}
+                </TableCell>
               </TableRow>
             ) : (
               products.map((product) => (
@@ -103,10 +134,18 @@ export const ProductList = ({ products, total, loading, page, rowsPerPage, onPag
                   <TableCell sx={{ maxWidth: 200, color: 'var(--color-secondary)' }}>
                     <TruncatedText text={categoryName(product)} />
                   </TableCell>
-                  <TableCell align="right" sx={{ color: 'var(--color-secondary)', whiteSpace: 'nowrap' }}>{money(product.base_price)}</TableCell>
-                  <TableCell align="right" sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{money(product.price)}</TableCell>
-                  <TableCell align="right"><StockText stock={product.stock} /></TableCell>
-                  <TableCell align="center"><StatusChip product={product} /></TableCell>
+                  <TableCell align="right" sx={{ color: 'var(--color-secondary)', whiteSpace: 'nowrap' }}>
+                    {money(product.base_price)}
+                  </TableCell>
+                  <TableCell align="right" sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
+                    {money(product.price)}
+                  </TableCell>
+                  <TableCell align="right">
+                    <StockText stock={product.stock} />
+                  </TableCell>
+                  <TableCell align="center">
+                    <StatusChip product={product} />
+                  </TableCell>
                   <TableCell>
                     <Actions product={product} onEdit={() => onEdit(product)} onToggleActive={() => onToggleActive(product)} />
                   </TableCell>
@@ -120,12 +159,20 @@ export const ProductList = ({ products, total, loading, page, rowsPerPage, onPag
       {/* Phones: one card per product. */}
       <Stack spacing={1} sx={{ display: { xs: 'flex', md: 'none' }, p: 1.5 }}>
         {message ? (
-          <Typography align="center" sx={{ py: 6, color: 'var(--color-secondary)' }}>{message}</Typography>
+          <Typography align="center" sx={{ py: 6, color: 'var(--color-secondary)' }}>
+            {message}
+          </Typography>
         ) : (
           products.map((product) => (
             <Box
               key={product.id}
-              sx={{ p: 1.5, borderRadius: 3, border: '1px solid var(--color-line)', backgroundColor: 'var(--color-overlay)', opacity: product.deleted_at ? 0.7 : 1 }}
+              sx={{
+                p: 1.5,
+                borderRadius: 3,
+                border: '1px solid var(--color-line)',
+                backgroundColor: 'var(--color-overlay)',
+                opacity: product.deleted_at ? 0.7 : 1,
+              }}
             >
               <Stack direction="row" spacing={1.5} alignItems="flex-start" justifyContent="space-between" sx={{ minWidth: 0 }}>
                 <Box sx={{ minWidth: 0, flex: 1 }}>
@@ -136,7 +183,9 @@ export const ProductList = ({ products, total, loading, page, rowsPerPage, onPag
                     <TruncatedText text={categoryName(product)} />
                   </Typography>
                 </Box>
-                <Typography fontWeight={700} sx={{ whiteSpace: 'nowrap' }}>{money(product.price)}</Typography>
+                <Typography fontWeight={700} sx={{ whiteSpace: 'nowrap' }}>
+                  {money(product.price)}
+                </Typography>
               </Stack>
               <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1} sx={{ mt: 1.5 }}>
                 <Stack direction="row" spacing={1} alignItems="center">

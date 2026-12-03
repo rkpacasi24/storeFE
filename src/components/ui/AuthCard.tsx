@@ -18,9 +18,7 @@ export const AuthCard = ({ title, subtitle, children }: AuthCardProps) => (
       sx={{ boxShadow: '0 22px 55px rgba(25, 34, 64, 0.09)' }}
     >
       <header className="mb-[34px] flex flex-col gap-1.5">
-        <h1 className="text-[30px] font-extrabold leading-[1.1] tracking-[-0.8px] text-[#111a42] sm:text-[34px]">
-          {title}
-        </h1>
+        <h1 className="text-[30px] font-extrabold leading-[1.1] tracking-[-0.8px] text-[#111a42] sm:text-[34px]">{title}</h1>
         {subtitle && <p className="text-sm text-[#2d3557]">{subtitle}</p>}
       </header>
 

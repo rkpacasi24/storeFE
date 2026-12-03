@@ -44,9 +44,10 @@ export const shiftService = {
   },
 
   async expenses(id: number, params: { page?: number; per_page?: number } = {}) {
-    const { data } = await api.get<
-      Paginated<ShiftExpense> & { totals: { expenses: number; refunds: number; total: number } }
-    >(`/shift/${id}/expenses`, { params })
+    const { data } = await api.get<Paginated<ShiftExpense> & { totals: { expenses: number; refunds: number; total: number } }>(
+      `/shift/${id}/expenses`,
+      { params }
+    )
     return data
   },
 

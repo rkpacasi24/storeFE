@@ -83,7 +83,9 @@ export const ProductSearchPanel = ({ cart, onAdd }: ProductSearchPanelProps) => 
             </li>
           )
         }}
-        renderInput={(params) => <TextField {...params} label={t('cashRegister.products.search')} placeholder={t('cashRegister.products.placeholder')} />}
+        renderInput={(params) => (
+          <TextField {...params} label={t('cashRegister.products.search')} placeholder={t('cashRegister.products.placeholder')} />
+        )}
       />
     </Paper>
   )

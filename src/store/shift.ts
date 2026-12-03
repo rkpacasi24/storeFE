@@ -33,10 +33,7 @@ export const useShiftStore = create<State>()(
       load: async () => {
         set({ loading: true, loadError: false }, false, 'SHIFT_LOAD')
         try {
-          const [shift, paymentMethods] = await Promise.all([
-            shiftService.active(),
-            shiftService.paymentMethods(),
-          ])
+          const [shift, paymentMethods] = await Promise.all([shiftService.active(), shiftService.paymentMethods()])
           set({ shift, paymentMethods, loading: false }, false, 'SHIFT_LOADED')
         } catch {
           set({ loading: false, loadError: true }, false, 'SHIFT_LOAD_FAILED')

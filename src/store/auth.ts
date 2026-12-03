@@ -102,11 +102,7 @@ export const useAuthStore = create<State>()(
              unreadable or already expired. All three end the same way. */
           if (!logoutTimer) {
             tokenStorage.removeToken()
-            set(
-              { user: initialUser, company: initialCompany, logged: false, logoutTimer: undefined },
-              false,
-              'AUTH_SESSION_INVALID'
-            )
+            set({ user: initialUser, company: initialCompany, logged: false, logoutTimer: undefined }, false, 'AUTH_SESSION_INVALID')
             return
           }
 
@@ -115,11 +111,7 @@ export const useAuthStore = create<State>()(
         logout: async () => {
           clearTimeout(get().logoutTimer)
           tokenStorage.removeToken()
-          set(
-            { user: initialUser, company: initialCompany, logged: false, logoutTimer: undefined },
-            false,
-            'AUTH_LOGOUT'
-          )
+          set({ user: initialUser, company: initialCompany, logged: false, logoutTimer: undefined }, false, 'AUTH_LOGOUT')
         },
       }),
       {

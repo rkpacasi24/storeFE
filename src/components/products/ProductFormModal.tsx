@@ -88,10 +88,12 @@ export const ProductFormModal = ({ productId, categories, onClose, onSaved }: Pr
     }
   }, [productId, t, onClose])
 
-  const set = <K extends keyof Form>(field: K) => (value: Form[K]) => {
-    setForm((prev) => ({ ...prev, [field]: value }))
-    setErrors((prev) => ({ ...prev, [field]: undefined }))
-  }
+  const set =
+    <K extends keyof Form>(field: K) =>
+    (value: Form[K]) => {
+      setForm((prev) => ({ ...prev, [field]: value }))
+      setErrors((prev) => ({ ...prev, [field]: undefined }))
+    }
 
   const validate = (): Errors => {
     const next: Errors = {}
@@ -185,7 +187,9 @@ export const ProductFormModal = ({ productId, categories, onClose, onSaved }: Pr
             >
               <MenuItem value="">{t('products.noCategory')}</MenuItem>
               {categories.map((category) => (
-                <MenuItem key={category.id} value={String(category.id)}>{category.name}</MenuItem>
+                <MenuItem key={category.id} value={String(category.id)}>
+                  {category.name}
+                </MenuItem>
               ))}
             </TextField>
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>

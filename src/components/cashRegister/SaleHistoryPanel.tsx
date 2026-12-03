@@ -1,6 +1,19 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Box, Chip, IconButton, MenuItem, Paper, Select, Stack, TablePagination, ToggleButton, ToggleButtonGroup, Tooltip, Typography } from '@mui/material'
+import {
+  Box,
+  Chip,
+  IconButton,
+  MenuItem,
+  Paper,
+  Select,
+  Stack,
+  TablePagination,
+  ToggleButton,
+  ToggleButtonGroup,
+  Tooltip,
+  Typography,
+} from '@mui/material'
 import RefreshIcon from '@mui/icons-material/Refresh'
 import type { Sale } from '../../models/sale'
 import type { SaleStatusFilter, ShiftSaleHistory } from '../../hooks/useShiftData'
@@ -84,7 +97,18 @@ const SaleHistoryRow = ({ sale, onView, onVoid }: { sale: Sale; onView: () => vo
         <Tooltip title={sale.payment_method_name}>
           <Box
             aria-label={sale.payment_method_name}
-            sx={{ gridArea: 'method', width: 28, height: 28, borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--color-line)', backgroundColor: 'var(--color-surface)', color: 'var(--color-secondary)' }}
+            sx={{
+              gridArea: 'method',
+              width: 28,
+              height: 28,
+              borderRadius: '8px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              border: '1px solid var(--color-line)',
+              backgroundColor: 'var(--color-surface)',
+              color: 'var(--color-secondary)',
+            }}
           >
             <PaymentMethodIcon code={sale.payment_method_code} fontSize="small" />
           </Box>
@@ -94,17 +118,38 @@ const SaleHistoryRow = ({ sale, onView, onVoid }: { sale: Sale; onView: () => vo
           <TruncatedText text={`#${sale.id} · ${productsOf(sale)}`} />
         </Typography>
 
-        <Box sx={{ display: 'none', [WITH_DATE_QUERY]: { display: 'flex', justifyContent: 'space-between', gap: '6px' }, gridArea: 'date', minWidth: 0, color: 'var(--color-secondary)', fontVariantNumeric: 'tabular-nums' }}>
-          <Typography variant="caption" noWrap>{formatDate(sale.created_at)}</Typography>
-          <Typography variant="caption" noWrap fontWeight={600}>{formatTime(sale.created_at)}</Typography>
+        <Box
+          sx={{
+            display: 'none',
+            [WITH_DATE_QUERY]: { display: 'flex', justifyContent: 'space-between', gap: '6px' },
+            gridArea: 'date',
+            minWidth: 0,
+            color: 'var(--color-secondary)',
+            fontVariantNumeric: 'tabular-nums',
+          }}
+        >
+          <Typography variant="caption" noWrap>
+            {formatDate(sale.created_at)}
+          </Typography>
+          <Typography variant="caption" noWrap fontWeight={600}>
+            {formatTime(sale.created_at)}
+          </Typography>
         </Box>
 
-        <Typography fontWeight={800} noWrap sx={{ gridArea: 'total', fontSize: '0.875rem', textAlign: 'right', color: 'var(--color-default)', fontVariantNumeric: 'tabular-nums' }}>
+        <Typography
+          fontWeight={800}
+          noWrap
+          sx={{ gridArea: 'total', fontSize: '0.875rem', textAlign: 'right', color: 'var(--color-default)', fontVariantNumeric: 'tabular-nums' }}
+        >
           {formatMoney(sale.total_amount)}
         </Typography>
 
         <Box sx={{ display: 'none', [FULL_ROW_QUERY]: { display: 'flex', justifyContent: 'center' }, gridArea: 'status' }}>
-          <Chip size="small" label={statusLabel} sx={{ height: 18, fontSize: 10, fontWeight: 700, borderRadius: 999, color: colors.accent, backgroundColor: colors.chipBackground }} />
+          <Chip
+            size="small"
+            label={statusLabel}
+            sx={{ height: 18, fontSize: 10, fontWeight: 700, borderRadius: 999, color: colors.accent, backgroundColor: colors.chipBackground }}
+          />
         </Box>
 
         <Box sx={{ gridArea: 'actions', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 0.5 }}>
@@ -160,11 +205,24 @@ export const SaleHistoryPanel = ({ history, statusFilter = 'select' }: SaleHisto
   return (
     <Paper
       variant="outlined"
-      sx={{ borderRadius: 4, borderColor: 'var(--color-line)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, background: 'var(--color-surface)', color: 'var(--color-default)', boxShadow: '0 10px 30px rgba(15, 23, 42, 0.06)' }}
+      sx={{
+        borderRadius: 4,
+        borderColor: 'var(--color-line)',
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+        flex: 1,
+        minHeight: 0,
+        background: 'var(--color-surface)',
+        color: 'var(--color-default)',
+        boxShadow: '0 10px 30px rgba(15, 23, 42, 0.06)',
+      }}
     >
       <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1} sx={{ px: 2, pt: 1, pb: 1 }}>
         <Stack direction="row" alignItems="baseline" spacing={1} sx={{ minWidth: 0 }}>
-          <Typography fontWeight={800} noWrap>{t('cashRegister.history.title')}</Typography>
+          <Typography fontWeight={800} noWrap>
+            {t('cashRegister.history.title')}
+          </Typography>
           <Typography variant="caption" noWrap sx={{ color: 'var(--color-secondary)' }}>
             {t('cashRegister.history.count', { count: pagination.countRows })}
           </Typography>
@@ -173,7 +231,13 @@ export const SaleHistoryPanel = ({ history, statusFilter = 'select' }: SaleHisto
           {statusControl}
           <Tooltip title={t('cashRegister.history.refresh')}>
             <span>
-              <IconButton size="small" onClick={reload} disabled={loading} sx={{ color: 'var(--color-default)' }} aria-label={t('cashRegister.history.refresh')}>
+              <IconButton
+                size="small"
+                onClick={reload}
+                disabled={loading}
+                sx={{ color: 'var(--color-default)' }}
+                aria-label={t('cashRegister.history.refresh')}
+              >
                 <RefreshIcon fontSize="small" />
               </IconButton>
             </span>
@@ -183,9 +247,13 @@ export const SaleHistoryPanel = ({ history, statusFilter = 'select' }: SaleHisto
 
       <Box sx={{ px: 2, pb: 1.5, flex: 1, minHeight: 0, overflowY: 'auto' }} className="custom-scrollbar">
         {loading ? (
-          <Typography align="center" sx={{ mt: 6, color: 'var(--color-secondary)' }}>{t('cashRegister.loading')}</Typography>
+          <Typography align="center" sx={{ mt: 6, color: 'var(--color-secondary)' }}>
+            {t('cashRegister.loading')}
+          </Typography>
         ) : rows.length === 0 ? (
-          <Typography align="center" sx={{ mt: 6, color: 'var(--color-secondary)' }}>{t('cashRegister.history.empty')}</Typography>
+          <Typography align="center" sx={{ mt: 6, color: 'var(--color-secondary)' }}>
+            {t('cashRegister.history.empty')}
+          </Typography>
         ) : (
           <Stack spacing={0.75}>
             {rows.map((sale) => (

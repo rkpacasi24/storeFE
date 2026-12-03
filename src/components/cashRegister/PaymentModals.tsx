@@ -26,8 +26,12 @@ export const ModalCashPayment = ({ total, loading, onClose, onConfirm }: CashPay
     <ModalStandard isOpen onClose={onClose} title={t('cashRegister.pay.cashTitle')}>
       <Stack spacing={3}>
         <Box>
-          <Typography variant="subtitle2" sx={mutedTextSx}>{t('cashRegister.pay.totalToPay')}</Typography>
-          <Typography variant="h4" fontWeight={700} sx={{ color: 'var(--color-success-text)' }}>{formatMoney(total)}</Typography>
+          <Typography variant="subtitle2" sx={mutedTextSx}>
+            {t('cashRegister.pay.totalToPay')}
+          </Typography>
+          <Typography variant="h4" fontWeight={700} sx={{ color: 'var(--color-success-text)' }}>
+            {formatMoney(total)}
+          </Typography>
         </Box>
 
         <CurrencyInput label={t('cashRegister.pay.received')} value={received} onChange={setReceived} autoFocus />
@@ -38,7 +42,14 @@ export const ModalCashPayment = ({ total, loading, onClose, onConfirm }: CashPay
               key={amount}
               variant="outlined"
               onClick={() => setReceived(amount)}
-              sx={{ borderRadius: 999, textTransform: 'none', fontWeight: 700, color: 'var(--color-default)', borderColor: 'var(--color-line)', '&:hover': { borderColor: 'var(--color-line-strong)', backgroundColor: 'var(--color-overlay)' } }}
+              sx={{
+                borderRadius: 999,
+                textTransform: 'none',
+                fontWeight: 700,
+                color: 'var(--color-default)',
+                borderColor: 'var(--color-line)',
+                '&:hover': { borderColor: 'var(--color-line-strong)', backgroundColor: 'var(--color-overlay)' },
+              }}
             >
               {formatMoney(amount)}
             </Button>
@@ -53,12 +64,18 @@ export const ModalCashPayment = ({ total, loading, onClose, onConfirm }: CashPay
         </Stack>
 
         <Box>
-          <Typography variant="subtitle2" sx={mutedTextSx}>{t('cashRegister.pay.change')}</Typography>
-          <Typography variant="h5" fontWeight={600} sx={{ color: 'var(--color-default)' }}>{formatMoney(change)}</Typography>
+          <Typography variant="subtitle2" sx={mutedTextSx}>
+            {t('cashRegister.pay.change')}
+          </Typography>
+          <Typography variant="h5" fontWeight={600} sx={{ color: 'var(--color-default)' }}>
+            {formatMoney(change)}
+          </Typography>
         </Box>
 
         <Stack direction="row" spacing={1.5} justifyContent="flex-end">
-          <Button variant="outlined" onClick={onClose} disabled={loading} sx={secondaryOutlinedBtnSx}>{t('cashRegister.cancel')}</Button>
+          <Button variant="outlined" onClick={onClose} disabled={loading} sx={secondaryOutlinedBtnSx}>
+            {t('cashRegister.cancel')}
+          </Button>
           <Button variant="contained" disabled={!enough || loading} onClick={onConfirm} sx={brandFilledBtnSx}>
             {loading ? t('cashRegister.loading') : t('cashRegister.pay.complete')}
           </Button>
@@ -85,8 +102,12 @@ export const ModalNonCashPayment = ({ methodName, total, loading, onClose, onCon
     <ModalStandard isOpen onClose={onClose} title={t('cashRegister.pay.otherTitle', { method: methodName })}>
       <Stack spacing={3}>
         <Box>
-          <Typography variant="subtitle2" sx={mutedTextSx}>{t('cashRegister.pay.totalToPay')}</Typography>
-          <Typography variant="h4" fontWeight={700} sx={{ color: 'var(--color-success-text)' }}>{formatMoney(total)}</Typography>
+          <Typography variant="subtitle2" sx={mutedTextSx}>
+            {t('cashRegister.pay.totalToPay')}
+          </Typography>
+          <Typography variant="h4" fontWeight={700} sx={{ color: 'var(--color-success-text)' }}>
+            {formatMoney(total)}
+          </Typography>
         </Box>
 
         <TextField
@@ -100,7 +121,9 @@ export const ModalNonCashPayment = ({ methodName, total, loading, onClose, onCon
         />
 
         <Stack direction="row" spacing={1.5} justifyContent="flex-end">
-          <Button variant="outlined" onClick={onClose} disabled={loading} sx={secondaryOutlinedBtnSx}>{t('cashRegister.cancel')}</Button>
+          <Button variant="outlined" onClick={onClose} disabled={loading} sx={secondaryOutlinedBtnSx}>
+            {t('cashRegister.cancel')}
+          </Button>
           <Button variant="contained" disabled={loading} onClick={() => onConfirm(reference.trim() || undefined)} sx={brandFilledBtnSx}>
             {loading ? t('cashRegister.loading') : t('cashRegister.pay.complete')}
           </Button>

@@ -34,11 +34,7 @@ export const PasswordInput = ({ disabled, ...rest }: PasswordInputProps) => {
               '&:hover': { color: '#4f66ff', backgroundColor: 'transparent' },
             }}
           >
-            {visible ? (
-              <VisibilityOffOutlined sx={{ fontSize: 19 }} />
-            ) : (
-              <VisibilityOutlined sx={{ fontSize: 19 }} />
-            )}
+            {visible ? <VisibilityOffOutlined sx={{ fontSize: 19 }} /> : <VisibilityOutlined sx={{ fontSize: 19 }} />}
           </IconButton>
         </InputAdornment>
       }

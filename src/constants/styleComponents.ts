@@ -65,10 +65,34 @@ export const outlinedActionBtnSmSx = {
 }
 
 const OUTLINED_TONES = {
-  error: { color: 'var(--color-error-text)', border: 'var(--color-error-border)', hoverBg: 'var(--color-error-bg)', hoverBorder: 'var(--color-error-text)', hoverColor: undefined },
-  brand: { color: 'var(--color-brand)', border: 'var(--color-brand)', hoverBg: 'var(--color-success-bg)', hoverBorder: 'var(--color-brand-hover)', hoverColor: 'var(--color-brand-hover)' },
-  info: { color: 'var(--color-info-text)', border: 'var(--color-info-border)', hoverBg: 'var(--color-info-bg)', hoverBorder: 'var(--color-info-text)', hoverColor: undefined },
-  refund: { color: 'var(--color-refund)', border: 'var(--color-refund-border)', hoverBg: 'var(--color-refund-soft)', hoverBorder: 'var(--color-refund-hover)', hoverColor: undefined },
+  error: {
+    color: 'var(--color-error-text)',
+    border: 'var(--color-error-border)',
+    hoverBg: 'var(--color-error-bg)',
+    hoverBorder: 'var(--color-error-text)',
+    hoverColor: undefined,
+  },
+  brand: {
+    color: 'var(--color-brand)',
+    border: 'var(--color-brand)',
+    hoverBg: 'var(--color-success-bg)',
+    hoverBorder: 'var(--color-brand-hover)',
+    hoverColor: 'var(--color-brand-hover)',
+  },
+  info: {
+    color: 'var(--color-info-text)',
+    border: 'var(--color-info-border)',
+    hoverBg: 'var(--color-info-bg)',
+    hoverBorder: 'var(--color-info-text)',
+    hoverColor: undefined,
+  },
+  refund: {
+    color: 'var(--color-refund)',
+    border: 'var(--color-refund-border)',
+    hoverBg: 'var(--color-refund-soft)',
+    hoverBorder: 'var(--color-refund-hover)',
+    hoverColor: undefined,
+  },
 }
 
 export type OutlinedTone = keyof typeof OUTLINED_TONES

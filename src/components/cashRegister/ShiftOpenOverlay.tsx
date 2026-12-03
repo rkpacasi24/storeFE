@@ -25,9 +25,7 @@ export const ShiftOpenOverlay = () => {
 
     setLoading(true)
     try {
-      const shift = await shiftService.open(
-        paymentMethods.map((method) => ({ payment_method_code: method.code, amount: amounts[method.code] ?? 0 }))
-      )
+      const shift = await shiftService.open(paymentMethods.map((method) => ({ payment_method_code: method.code, amount: amounts[method.code] ?? 0 })))
       setShift(shift)
       toast.success(t('cashRegister.open.success'))
     } catch {
@@ -38,15 +36,26 @@ export const ShiftOpenOverlay = () => {
   }
 
   return (
-    <Box className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto py-6" sx={{ backgroundColor: 'var(--color-canvas)', backdropFilter: 'blur(2px)' }}>
+    <Box
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto py-6"
+      sx={{ backgroundColor: 'var(--color-canvas)', backdropFilter: 'blur(2px)' }}
+    >
       <Paper
         elevation={8}
         className="mx-4 w-full max-w-md"
-        sx={{ borderRadius: 3, overflow: 'hidden', backgroundColor: 'var(--color-surface)', color: 'var(--color-default)', border: '1px solid var(--color-line)' }}
+        sx={{
+          borderRadius: 3,
+          overflow: 'hidden',
+          backgroundColor: 'var(--color-surface)',
+          color: 'var(--color-default)',
+          border: '1px solid var(--color-line)',
+        }}
       >
         <Box sx={{ backgroundColor: '#0284c7', color: 'white', textAlign: 'center', py: 3 }}>
           <LockOpenIcon sx={{ fontSize: 48, mb: 1 }} />
-          <Typography variant="h5" fontWeight="bold">{t('cashRegister.open.title')}</Typography>
+          <Typography variant="h5" fontWeight="bold">
+            {t('cashRegister.open.title')}
+          </Typography>
         </Box>
         <Divider sx={{ borderColor: 'var(--color-line)' }} />
         <Box sx={{ p: { xs: 2.5, sm: 4 } }}>
@@ -72,7 +81,14 @@ export const ShiftOpenOverlay = () => {
                 fullWidth
                 startIcon={<ArrowBackIcon />}
                 disabled={loading}
-                sx={{ textTransform: 'none', fontWeight: 'bold', py: 1.3, color: 'var(--color-default)', borderColor: 'var(--color-line)', '&:hover': { borderColor: 'var(--color-line-strong)' } }}
+                sx={{
+                  textTransform: 'none',
+                  fontWeight: 'bold',
+                  py: 1.3,
+                  color: 'var(--color-default)',
+                  borderColor: 'var(--color-line)',
+                  '&:hover': { borderColor: 'var(--color-line-strong)' },
+                }}
               >
                 {t('cashRegister.back')}
               </Button>

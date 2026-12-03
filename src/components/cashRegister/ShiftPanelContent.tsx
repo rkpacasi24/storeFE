@@ -91,41 +91,61 @@ export const ShiftPanelContent = ({ shift, history, showDetails = false, compact
           <Box className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <Typography variant="body2" sx={{ color: 'var(--color-secondary)' }}>
               {t('cashRegister.shift.start')}{' '}
-              <Box component="span" sx={{ fontWeight: 700, color: 'var(--color-default)' }}>{formatDateTime(shift.start_datetime)}</Box>
+              <Box component="span" sx={{ fontWeight: 700, color: 'var(--color-default)' }}>
+                {formatDateTime(shift.start_datetime)}
+              </Box>
             </Typography>
-            <Chip size="small" label={t('cashRegister.shift.open')} sx={{ height: 20, fontSize: 11, fontWeight: 700, color: 'var(--color-success-text)', backgroundColor: 'var(--color-success-bg)' }} />
+            <Chip
+              size="small"
+              label={t('cashRegister.shift.open')}
+              sx={{ height: 20, fontSize: 11, fontWeight: 700, color: 'var(--color-success-text)', backgroundColor: 'var(--color-success-bg)' }}
+            />
           </Box>
         )}
       </Box>
 
       <Box className={`grid shrink-0 ${compact ? 'grid-cols-3 gap-[6px]' : 'grid-cols-[0.85fr_1.15fr_1.2fr] gap-[10px]'}`}>
         <Box sx={shiftInfoCardSx}>
-          <Typography component="span" sx={shiftInfoLabelSx}>{t('cashRegister.shift.startDate')}</Typography>
+          <Typography component="span" sx={shiftInfoLabelSx}>
+            {t('cashRegister.shift.startDate')}
+          </Typography>
           <Typography sx={shiftInfoValueSx}>{compact ? formatTime(shift.start_datetime) : formatDateTime(shift.start_datetime)}</Typography>
         </Box>
 
         <Box sx={shiftInfoCardSx}>
-          <Typography component="span" sx={shiftInfoLabelSx}>{t('cashRegister.shift.initialBalance')}</Typography>
+          <Typography component="span" sx={shiftInfoLabelSx}>
+            {t('cashRegister.shift.initialBalance')}
+          </Typography>
           {shift.initial_balance.map((item) =>
             compact ? (
               <Tooltip key={item.payment_method_code} title={`${methodName(item.payment_method_code)}: ${formatMoney(item.amount)}`}>
                 <Box className="flex items-center justify-between gap-1" sx={{ color: 'var(--color-secondary)' }}>
                   <PaymentMethodIcon code={item.payment_method_code} sx={{ fontSize: 16 }} />
-                  <Typography noWrap sx={{ ...shiftInfoValueSx, fontSize: '0.78rem' }}>{formatMoney(item.amount)}</Typography>
+                  <Typography noWrap sx={{ ...shiftInfoValueSx, fontSize: '0.78rem' }}>
+                    {formatMoney(item.amount)}
+                  </Typography>
                 </Box>
               </Tooltip>
             ) : (
               <Box key={item.payment_method_code} className="flex items-center justify-between gap-2">
-                <Typography noWrap sx={{ color: 'var(--color-secondary)', fontSize: '0.8rem' }}>{methodName(item.payment_method_code)}</Typography>
-                <Typography noWrap sx={shiftInfoValueSx}>{formatMoney(item.amount)}</Typography>
+                <Typography noWrap sx={{ color: 'var(--color-secondary)', fontSize: '0.8rem' }}>
+                  {methodName(item.payment_method_code)}
+                </Typography>
+                <Typography noWrap sx={shiftInfoValueSx}>
+                  {formatMoney(item.amount)}
+                </Typography>
               </Box>
             )
           )}
         </Box>
 
         <Box sx={shiftInfoCardSx}>
-          <Typography component="span" sx={shiftInfoLabelSx}>{t('cashRegister.shift.expenses')}</Typography>
-          <Typography noWrap sx={shiftInfoValueSx}>{formatMoney(expensesTotal)}</Typography>
+          <Typography component="span" sx={shiftInfoLabelSx}>
+            {t('cashRegister.shift.expenses')}
+          </Typography>
+          <Typography noWrap sx={shiftInfoValueSx}>
+            {formatMoney(expensesTotal)}
+          </Typography>
           <Button variant="outlined" onClick={() => setExpenseModal(true)} sx={compact ? compactRegisterExpenseButtonSx : registerExpenseButtonSx}>
             {t('cashRegister.shift.registerExpense')}
           </Button>

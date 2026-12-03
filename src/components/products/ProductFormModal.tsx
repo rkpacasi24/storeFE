@@ -1,0 +1,229 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { toast } from 'react-toastify'
+import { Button, CircularProgress, MenuItem, Stack, TextField } from '@mui/material'
+import type { Category } from '../../models/category'
+import type { CreateProductRequest, Product, UpdateProductRequest } from '../../models/product'
+import { productService } from '../../services/product.service'
+import { errorStatus } from '../../utils/apiError'
+import { brandFilledBtnSx, secondaryOutlinedBtnSx } from '../../constants/styleComponents'
+import { ModalStandard } from '../shared/ModalStandard'
+import { CurrencyInput } from '../shared/form/CurrencyInput'
+
+const STOCK_PATTERN = /^\d{0,9}$/
+
+interface ProductFormModalProps {
+  /** null creates a product; otherwise it is edited, read fresh from the backend. */
+  productId: number | null
+  categories: Category[]
+  onClose: () => void
+  onSaved: () => void
+}
+
+interface Form {
+  name: string
+  /** '' means no category. */
+  categoryId: string
+  price: number | undefined
+  basePrice: number | undefined
+  /** As typed, so the field can be empty while editing. */
+  stock: string
+}
+
+type Errors = Partial<Record<keyof Form, string>>
+
+const EMPTY: Form = { name: '', categoryId: '', price: undefined, basePrice: undefined, stock: '0' }
+
+/** Backend field names to the form's. */
+const FIELD_OF: Record<string, keyof Form> = { name: 'name', category_id: 'categoryId', price: 'price', base_price: 'basePrice', stock: 'stock' }
+
+/** The backend's field errors (`{ errors: { field: [message] } }`), first message of each. */
+const backendFieldErrors = (error: unknown): Errors => {
+  const errors = (error as { response?: { data?: { errors?: Record<string, string[]> } } })?.response?.data?.errors
+  if (!errors) return {}
+  return Object.fromEntries(Object.entries(errors).map(([field, messages]) => [FIELD_OF[field] ?? field, messages[0]]))
+}
+
+const toRequest = (form: Form): CreateProductRequest => ({
+  name: form.name.trim(),
+  category_id: form.categoryId ? Number(form.categoryId) : null,
+  price: form.price ?? 0,
+  base_price: form.basePrice ?? null,
+  stock: Number(form.stock),
+})
+
+/** Create or edit a product: name, category, prices and stock. */
+export const ProductFormModal = ({ productId, categories, onClose, onSaved }: ProductFormModalProps) => {
+  const { t } = useTranslation()
+  const isEdit = productId !== null
+  const [loaded, setLoaded] = useState<Product | null>(null)
+  const [form, setForm] = useState<Form>(EMPTY)
+  const [errors, setErrors] = useState<Errors>({})
+  const [saving, setSaving] = useState(false)
+
+  // Read fresh, not from the list row, so a stale row never puts old data back on save.
+  useEffect(() => {
+    if (productId === null) return
+    let active = true
+    productService
+      .get(productId)
+      .then((product) => {
+        if (!active) return
+        setLoaded(product)
+        setForm({
+          name: product.name ?? '',
+          categoryId: product.category_id ? String(product.category_id) : '',
+          price: product.price ?? undefined,
+          basePrice: product.base_price ?? undefined,
+          stock: String(product.stock),
+        })
+      })
+      .catch(() => {
+        if (!active) return
+        toast.error(t('products.loadProductError'))
+        onClose()
+      })
+    return () => {
+      active = false
+    }
+  }, [productId, t, onClose])
+
+  const set = <K extends keyof Form>(field: K) => (value: Form[K]) => {
+    setForm((prev) => ({ ...prev, [field]: value }))
+    setErrors((prev) => ({ ...prev, [field]: undefined }))
+  }
+
+  const validate = (): Errors => {
+    const next: Errors = {}
+    if (!form.name.trim()) next.name = t('products.form.nameRequired')
+    if (form.price === undefined || form.price <= 0) next.price = t('products.form.priceRequired')
+    if (form.stock === '') next.stock = t('products.form.stockRequired')
+    return next
+  }
+
+  /** Only what changed, so an edit never rewrites a field someone else just changed (the stock after a sale). */
+  const changes = (): UpdateProductRequest => {
+    const request = toRequest(form)
+    const body: UpdateProductRequest = {}
+    if (request.name !== loaded?.name) body.name = request.name
+    if (request.category_id !== loaded?.category_id) body.category_id = request.category_id
+    if (request.price !== loaded?.price) body.price = request.price
+    if (request.base_price !== loaded?.base_price) body.base_price = request.base_price
+    if (request.stock !== loaded?.stock) body.stock = request.stock
+    return body
+  }
+
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault()
+    const found = validate()
+    setErrors(found)
+    if (Object.keys(found).length > 0) return
+
+    const body = isEdit ? changes() : null
+    if (body && Object.keys(body).length === 0) {
+      toast.info(t('products.form.noChanges'))
+      onClose()
+      return
+    }
+
+    setSaving(true)
+    try {
+      if (isEdit) {
+        await productService.update(productId, body!)
+        toast.success(t('products.form.updated'))
+      } else {
+        await productService.create(toRequest(form))
+        toast.success(t('products.form.created'))
+      }
+      onSaved()
+      onClose()
+    } catch (error) {
+      if (errorStatus(error) === 409 && backendFieldErrors(error).name) {
+        setErrors({ name: t('products.form.nameTaken') })
+      } else if (errorStatus(error) === 422) {
+        setErrors(backendFieldErrors(error))
+        toast.error(t('genericErrors.unprocessableEntity'))
+      } else {
+        toast.error(t(isEdit ? 'products.form.updateError' : 'products.form.createError'))
+      }
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const loading = isEdit && !loaded
+  const priceBelowCost = form.price !== undefined && form.basePrice !== undefined && form.price < form.basePrice
+
+  return (
+    <ModalStandard isOpen onClose={onClose} title={t(isEdit ? 'products.form.editTitle' : 'products.form.createTitle')} width={520}>
+      {loading ? (
+        <Stack alignItems="center" sx={{ py: 6 }}>
+          <CircularProgress size={28} />
+        </Stack>
+      ) : (
+        <form onSubmit={handleSubmit} noValidate>
+          <Stack spacing={2} sx={{ pt: 1 }}>
+            <TextField
+              label={t('products.form.name')}
+              value={form.name}
+              onChange={(e) => set('name')(e.target.value)}
+              error={Boolean(errors.name)}
+              helperText={errors.name}
+              slotProps={{ htmlInput: { maxLength: 150 } }}
+              autoFocus
+              fullWidth
+            />
+            <TextField
+              select
+              label={t('products.form.category')}
+              value={form.categoryId}
+              onChange={(e) => set('categoryId')(e.target.value)}
+              error={Boolean(errors.categoryId)}
+              helperText={errors.categoryId}
+              slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}
+              fullWidth
+            >
+              <MenuItem value="">{t('products.noCategory')}</MenuItem>
+              {categories.map((category) => (
+                <MenuItem key={category.id} value={String(category.id)}>{category.name}</MenuItem>
+              ))}
+            </TextField>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+              <CurrencyInput
+                label={t('products.form.price')}
+                value={form.price}
+                onChange={set('price')}
+                error={errors.price}
+                helperText={priceBelowCost ? t('products.form.priceBelowCost') : undefined}
+              />
+              <CurrencyInput
+                label={t('products.form.basePrice')}
+                value={form.basePrice}
+                onChange={set('basePrice')}
+                error={errors.basePrice}
+                helperText={t('products.form.basePriceHint')}
+              />
+            </Stack>
+            <TextField
+              label={t('products.form.stock')}
+              value={form.stock}
+              onChange={(e) => STOCK_PATTERN.test(e.target.value) && set('stock')(e.target.value)}
+              error={Boolean(errors.stock)}
+              helperText={errors.stock ?? (isEdit ? t('products.form.stockHint') : undefined)}
+              slotProps={{ htmlInput: { inputMode: 'numeric' } }}
+              fullWidth
+            />
+            <Stack direction={{ xs: 'column-reverse', sm: 'row' }} spacing={1.5} justifyContent="flex-end" sx={{ pt: 1 }}>
+              <Button variant="outlined" onClick={onClose} disabled={saving} sx={secondaryOutlinedBtnSx}>
+                {t('cashRegister.cancel')}
+              </Button>
+              <Button type="submit" variant="contained" disabled={saving} sx={brandFilledBtnSx}>
+                {t(isEdit ? 'products.form.save' : 'products.form.create')}
+              </Button>
+            </Stack>
+          </Stack>
+        </form>
+      )}
+    </ModalStandard>
+  )
+}

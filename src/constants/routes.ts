@@ -3,6 +3,7 @@ export const ROUTES = {
   HOME: '/home',
   CASH_REGISTER: '/sale',
   PRODUCTS: '/product',
+  CATEGORIES: '/category',
   USERS: '/user',
   CHANGE_PASSWORD: '/change-password',
   FORBIDDEN: '/403',

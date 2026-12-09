@@ -1,15 +1,15 @@
 import { create } from 'zustand'
 import { persist, devtools } from 'zustand/middleware'
 import type { User } from '../models/user'
-import type { Company } from '../models/company'
+import type { Store } from '../models/store'
 import { tokenStorage } from '../utils/tokenStorage'
 
 interface State {
   user: User
-  company: Company
+  store: Store | null
   logged: boolean
   logoutTimer?: ReturnType<typeof setTimeout>
-  login: (user: User, company: Company, token: string, expiresAt: string) => User
+  login: (user: User, store: Store | null, token: string, expiresAt: string) => User
   logout: () => Promise<void>
   syncSession: () => void
 }
@@ -17,11 +17,6 @@ interface State {
 const initialUser: User = {
   id: '',
   role: '',
-}
-
-const initialCompany: Company = {
-  id: '',
-  name: '',
 }
 
 /** setTimeout truncates its delay to a signed 32-bit integer: anything above
@@ -65,10 +60,10 @@ export const useAuthStore = create<State>()(
     persist(
       (set, get) => ({
         user: initialUser,
-        company: initialCompany,
+        store: null,
         logged: !tokenStorage.isTokenExpired(),
         logoutTimer: undefined,
-        login: (user: User, company: Company, token: string, expiresAt: string): User => {
+        login: (user: User, store: Store | null, token: string, expiresAt: string): User => {
           /* A previous timer may still be armed — the session restored on boot,
              or a re-login without an explicit logout. Left alone it would fire
              at the old expiration and close a session that is perfectly valid. */
@@ -77,7 +72,7 @@ export const useAuthStore = create<State>()(
           set(
             {
               user,
-              company,
+              store,
               logged: true,
               /* The API date is authoritative; the token's own claim covers the
                  case where it comes back unusable. */
@@ -102,7 +97,7 @@ export const useAuthStore = create<State>()(
              unreadable or already expired. All three end the same way. */
           if (!logoutTimer) {
             tokenStorage.removeToken()
-            set({ user: initialUser, company: initialCompany, logged: false, logoutTimer: undefined }, false, 'AUTH_SESSION_INVALID')
+            set({ user: initialUser, store: null, logged: false, logoutTimer: undefined }, false, 'AUTH_SESSION_INVALID')
             return
           }
 
@@ -111,14 +106,14 @@ export const useAuthStore = create<State>()(
         logout: async () => {
           clearTimeout(get().logoutTimer)
           tokenStorage.removeToken()
-          set({ user: initialUser, company: initialCompany, logged: false, logoutTimer: undefined }, false, 'AUTH_LOGOUT')
+          set({ user: initialUser, store: null, logged: false, logoutTimer: undefined }, false, 'AUTH_LOGOUT')
         },
       }),
       {
         name: 'auth',
         partialize: (state) => ({
           user: state.user,
-          company: state.company,
+          store: state.store,
         }),
         /** Boot consistency: whatever the persisted state claims, the session is
          *  only valid if the token backs it. `useAuthStore` is still in its

@@ -46,12 +46,12 @@
     "sections": {},
     "cashRegister": "Caja de ventas",
     "products": "Productos",
+    "companies": "Empresas",
     "users": "Usuarios"
   },
   "menu": {
     "changePassword": "Cambiar contraseña",
-    "logout": "Cerrar sesión",
-    "noCompany": "Sin empresa"
+    "logout": "Cerrar sesión"
   },
   "theme": {
     "switchToDark": "Cambiar a modo oscuro",
@@ -368,6 +368,52 @@
       "updated": "Producto actualizado.",
       "createError": "No se pudo crear el producto.",
       "updateError": "No se pudo actualizar el producto."
+    }
+  },
+  "companies": {
+    "title": "Empresas",
+    "create": "Crear empresa",
+    "search": "Buscar por nombre",
+    "filterActive": "Activas",
+    "filterInactive": "Desactivadas",
+    "filterAll": "Todas",
+    "columns": {
+      "name": "Nombre",
+      "status": "Estado",
+      "actions": "Acciones"
+    },
+    "active": "Activa",
+    "inactive": "Desactivada",
+    "empty": "No hay empresas para mostrar.",
+    "loadError": "No se pudieron cargar las empresas.",
+    "loadCompanyError": "No se pudo cargar la empresa.",
+    "edit": "Editar",
+    "editInactive": "Reactívala para editarla",
+    "deactivate": "Desactivar",
+    "restore": "Reactivar",
+    "deactivateTitle": "Desactivar empresa",
+    "deactivateMessage": "¿Desactivar {{name}}? Sus productos no se borran.",
+    "restoreTitle": "Reactivar empresa",
+    "restoreMessage": "¿Reactivar {{name}}? Volverá a aparecer al crear productos.",
+    "deactivated": "{{name}} fue desactivada.",
+    "restored": "{{name}} fue reactivada.",
+    "alreadyChanged": "La empresa ya había cambiado. Se actualizó la lista.",
+    "deactivateError": "No se pudo desactivar la empresa.",
+    "restoreError": "No se pudo reactivar la empresa.",
+    "form": {
+      "createTitle": "Crear empresa",
+      "editTitle": "Editar empresa",
+      "name": "Nombre",
+      "namePlaceholder": "Ej.: PIL Andina",
+      "nameRequired": "El nombre es obligatorio.",
+      "nameTaken": "Ya existe una empresa con ese nombre.",
+      "noChanges": "No hiciste ningún cambio.",
+      "create": "Crear empresa",
+      "save": "Guardar cambios",
+      "created": "Empresa creada.",
+      "updated": "Empresa actualizada.",
+      "createError": "No se pudo crear la empresa.",
+      "updateError": "No se pudo actualizar la empresa."
     }
   }
 }

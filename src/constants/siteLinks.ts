@@ -28,11 +28,12 @@ const ITEMS = {
   home: { kind: 'link', text: 'home', link: ROUTES.HOME, icon: 'HomeIcon' },
   cashRegister: { kind: 'link', text: 'cashRegister', link: ROUTES.CASH_REGISTER, icon: 'PointOfSaleIcon' },
   products: { kind: 'link', text: 'products', link: ROUTES.PRODUCTS, icon: 'Inventory2Icon', roles: [ROLE_ADMIN] },
+  companies: { kind: 'link', text: 'companies', link: ROUTES.COMPANIES, icon: 'BusinessIcon', roles: [ROLE_ADMIN] },
   users: { kind: 'link', text: 'users', link: ROUTES.USERS, icon: 'PeopleIcon', roles: [ROLE_ADMIN] },
 } satisfies Record<string, NavLeaf>
 
 /** Menu of every role; a link with `roles` is shown only to them. Order matters: the first link is the landing page. */
-export const NAV: NavEntry[] = [ITEMS.home, ITEMS.cashRegister, ITEMS.products, ITEMS.users]
+export const NAV: NavEntry[] = [ITEMS.home, ITEMS.cashRegister, ITEMS.products, ITEMS.companies, ITEMS.users]
 
 /** The menu `role` sees: links (and group children) of other roles are left out, and empty groups with them. */
 export const navForRole = (role: string): NavEntry[] =>

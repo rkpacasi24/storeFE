@@ -4,6 +4,7 @@ export const ROUTES = {
   CASH_REGISTER: '/sale',
   PRODUCTS: '/product',
   CATEGORIES: '/category',
+  COMPANIES: '/company',
   USERS: '/user',
   CHANGE_PASSWORD: '/change-password',
   FORBIDDEN: '/403',

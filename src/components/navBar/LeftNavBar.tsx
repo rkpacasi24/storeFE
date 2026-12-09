@@ -6,6 +6,7 @@ import PointOfSaleIcon from '@mui/icons-material/PointOfSale'
 import PeopleIcon from '@mui/icons-material/People'
 import Inventory2Icon from '@mui/icons-material/Inventory2'
 import CategoryIcon from '@mui/icons-material/Category'
+import BusinessIcon from '@mui/icons-material/Business'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight'
 import StorefrontIcon from '@mui/icons-material/Storefront'
@@ -22,12 +23,13 @@ const iconMap: Record<string, JSX.Element> = {
   PeopleIcon: <PeopleIcon fontSize="small" />,
   Inventory2Icon: <Inventory2Icon fontSize="small" />,
   CategoryIcon: <CategoryIcon fontSize="small" />,
+  BusinessIcon: <BusinessIcon fontSize="small" />,
 }
 
 const LG_BREAKPOINT = 1024
 
 export default function LeftNavBar() {
-  const [user, company] = useAuthStore(useShallow((state) => [state.user, state.company]))
+  const [user, store] = useAuthStore(useShallow((state) => [state.user, state.store]))
   const [isMenuOpen, isDesktopMenuOpen, onClose] = useLeftNavBarStore(
     useShallow((state) => [state.isMenuOpen, state.isDesktopMenuOpen, state.onClose])
   )
@@ -71,7 +73,7 @@ export default function LeftNavBar() {
             <div className="w-16 h-16 rounded-2xl bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-300 flex items-center justify-center">
               <StorefrontIcon fontSize="large" />
             </div>
-            <span className="font-bold tracking-tight text-default text-center">{company?.name?.toLocaleUpperCase()}</span>
+            <span className="font-bold tracking-tight text-default text-center">{store?.name?.toLocaleUpperCase()}</span>
           </div>
 
           <nav className="flex-1 overflow-y-auto px-4 custom-scrollbar">

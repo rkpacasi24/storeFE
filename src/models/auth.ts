@@ -1,3 +1,4 @@
+import type { Store } from './store'
 export interface LoginRequest {
   email: string
   password: string
@@ -15,9 +16,6 @@ export interface LoginResponse {
       status: string
       mustChangePassword: boolean
     }
-    company: {
-      id: string
-      name: string
-    }
+    store: Store | null
   }
 }

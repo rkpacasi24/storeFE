@@ -15,7 +15,7 @@ interface UserMenuProps {
 
 const UserMenu = ({ onClose }: UserMenuProps) => {
   const { t } = useTranslation()
-  const [user, company, logout] = useAuthStore(useShallow((state) => [state.user, state.company, state.logout]))
+  const [user, logout] = useAuthStore(useShallow((state) => [state.user, state.logout]))
   const navigate = useNavigate()
 
   const handleChangePassword = () => {
@@ -41,7 +41,6 @@ const UserMenu = ({ onClose }: UserMenuProps) => {
         </div>
         <p className="mt-1 text-center text-sm text-secondary">{user.email}</p>
         <p className="text-center text-xs text-muted">{getRoleLabel(t, user.role)}</p>
-        <p className="text-center text-sm text-secondary">{company?.name || t('menu.noCompany')}</p>
       </div>
 
       <hr className="my-2 border-t border-line" />

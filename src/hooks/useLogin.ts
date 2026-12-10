@@ -62,9 +62,9 @@ export const useLogin = () => {
          ignores surrounding blanks, and the API does not — a pasted address
          with a stray space would pass here and come back a 400. */
       const response = await authService.login(email.trim(), password)
-      const { token, expiresAt, user, company } = response.data
+      const { token, expiresAt, user, store } = response.data
 
-      authLogin(user, company, token, expiresAt)
+      authLogin(user, store, token, expiresAt)
 
       if (user.mustChangePassword) {
         navigate(ROUTES.CHANGE_PASSWORD, { replace: true })

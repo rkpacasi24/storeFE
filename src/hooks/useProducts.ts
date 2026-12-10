@@ -7,6 +7,7 @@ import { productService } from '../services/product.service'
 export interface ProductFilters {
   search: string
   categoryId: string
+  companyId: string
   trashed: ProductTrashedFilter
 }
 
@@ -15,7 +16,7 @@ const SEARCH_DELAY_MS = 350
 /** Paginated product list with its filters; the search waits until the user stops typing. */
 export const useProducts = () => {
   const { t } = useTranslation()
-  const [filters, setFilters] = useState<ProductFilters>({ search: '', categoryId: '', trashed: '' })
+  const [filters, setFilters] = useState<ProductFilters>({ search: '', categoryId: '', companyId: '', trashed: '' })
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(0)
   const [rowsPerPage, setRowsPerPage] = useState(10)
@@ -30,14 +31,21 @@ export const useProducts = () => {
     return () => clearTimeout(timer)
   }, [filters.search])
 
-  const requestKey = JSON.stringify([page, rowsPerPage, search, filters.categoryId, filters.trashed, version])
+  const requestKey = JSON.stringify([page, rowsPerPage, search, filters.categoryId, filters.companyId, filters.trashed, version])
   const loading = loadedKey !== requestKey
 
   useEffect(() => {
     // A slow answer for old filters must not overwrite the one for the current ones.
     let active = true
     productService
-      .list({ page: page + 1, per_page: rowsPerPage, search, category_id: filters.categoryId, trashed: filters.trashed })
+      .list({
+        page: page + 1,
+        per_page: rowsPerPage,
+        search,
+        category_id: filters.categoryId,
+        company_id: filters.companyId,
+        trashed: filters.trashed,
+      })
       .then((result) => {
         if (!active) return
         // Deactivating the last row of the last page leaves it empty: step back one page.
@@ -57,7 +65,7 @@ export const useProducts = () => {
     return () => {
       active = false
     }
-  }, [page, rowsPerPage, search, filters.categoryId, filters.trashed, requestKey, t])
+  }, [page, rowsPerPage, search, filters.categoryId, filters.companyId, filters.trashed, requestKey, t])
 
   const changeFilter = <K extends keyof ProductFilters>(key: K, value: ProductFilters[K]) => {
     setFilters((prev) => ({ ...prev, [key]: value }))

@@ -17,8 +17,8 @@ interface ProductListProps {
   onToggleActive: (product: Product) => void
 }
 
-const COLUMNS = ['name', 'category', 'basePrice', 'price', 'stock', 'status', 'actions'] as const
-const LEFT_COLUMNS: readonly string[] = ['name', 'category']
+const COLUMNS = ['name', 'company', 'category', 'basePrice', 'price', 'stock', 'status', 'actions'] as const
+const LEFT_COLUMNS: readonly string[] = ['name', 'company', 'category']
 const RIGHT_COLUMNS: readonly string[] = ['basePrice', 'price', 'stock']
 
 const money = (amount: number | null) => (amount === null ? '—' : formatMoney(amount))
@@ -83,6 +83,7 @@ export const ProductList = ({
 }: ProductListProps) => {
   const { t } = useTranslation()
   const categoryName = (product: Product) => product.category?.name ?? t('products.noCategory')
+  const companyName = (product: Product) => product.company?.name ?? t('products.noCompany')
 
   const message = loading ? t('cashRegister.loading') : products.length === 0 ? t('products.empty') : null
 
@@ -131,7 +132,10 @@ export const ProductList = ({
                       <TruncatedText text={product.name ?? ''} />
                     </Typography>
                   </TableCell>
-                  <TableCell sx={{ maxWidth: 200, color: 'var(--color-secondary)' }}>
+                  <TableCell sx={{ maxWidth: 180, color: 'var(--color-secondary)' }}>
+                    <TruncatedText text={companyName(product)} />
+                  </TableCell>
+                  <TableCell sx={{ maxWidth: 180, color: 'var(--color-secondary)' }}>
                     <TruncatedText text={categoryName(product)} />
                   </TableCell>
                   <TableCell align="right" sx={{ color: 'var(--color-secondary)', whiteSpace: 'nowrap' }}>
@@ -180,7 +184,7 @@ export const ProductList = ({
                     <TruncatedText text={product.name ?? ''} />
                   </Typography>
                   <Typography component="div" variant="body2" sx={{ color: 'var(--color-secondary)', minWidth: 0 }}>
-                    <TruncatedText text={categoryName(product)} />
+                    <TruncatedText text={`${companyName(product)} · ${categoryName(product)}`} />
                   </Typography>
                 </Box>
                 <Typography fontWeight={700} sx={{ whiteSpace: 'nowrap' }}>

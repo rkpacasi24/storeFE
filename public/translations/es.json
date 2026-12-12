@@ -46,6 +46,7 @@
     "sections": {},
     "cashRegister": "Caja de ventas",
     "products": "Productos",
+    "suppliers": "Proveedores",
     "users": "Usuarios"
   },
   "menu": {
@@ -368,6 +369,58 @@
       "updated": "Producto actualizado.",
       "createError": "No se pudo crear el producto.",
       "updateError": "No se pudo actualizar el producto."
+    }
+  },
+  "suppliers": {
+    "title": "Proveedores",
+    "create": "Crear proveedor",
+    "search": "Buscar por nombre o teléfono",
+    "filterActive": "Activos",
+    "filterInactive": "Desactivados",
+    "filterAll": "Todos",
+    "columns": {
+      "name": "Nombre",
+      "phone": "Teléfono",
+      "status": "Estado",
+      "actions": "Acciones"
+    },
+    "active": "Activo",
+    "inactive": "Desactivado",
+    "noPhone": "Sin teléfono",
+    "empty": "No hay proveedores para mostrar.",
+    "loadError": "No se pudieron cargar los proveedores.",
+    "loadSupplierError": "No se pudo cargar el proveedor.",
+    "edit": "Editar",
+    "editInactive": "Reactívalo para editarlo",
+    "deactivate": "Desactivar",
+    "restore": "Reactivar",
+    "deactivateTitle": "Desactivar proveedor",
+    "deactivateMessage": "¿Desactivar {{name}}? Ya no aparecerá al registrar compras.",
+    "restoreTitle": "Reactivar proveedor",
+    "restoreMessage": "¿Reactivar {{name}}? Volverá a aparecer al registrar compras.",
+    "deactivated": "{{name}} fue desactivado.",
+    "restored": "{{name}} fue reactivado.",
+    "alreadyChanged": "El proveedor ya había cambiado. Se actualizó la lista.",
+    "deactivateError": "No se pudo desactivar el proveedor.",
+    "restoreError": "No se pudo reactivar el proveedor.",
+    "form": {
+      "createTitle": "Crear proveedor",
+      "editTitle": "Editar proveedor",
+      "name": "Nombre",
+      "namePlaceholder": "Ej.: Distribuidora Q.R.Q.",
+      "phone": "Teléfono",
+      "phonePlaceholder": "Ej.: 71234567",
+      "phoneHint": "Opcional.",
+      "nameRequired": "El nombre es obligatorio.",
+      "nameTaken": "Ya existe un proveedor con ese nombre.",
+      "phoneInvalid": "El teléfono solo puede tener números, espacios, + y -.",
+      "noChanges": "No hiciste ningún cambio.",
+      "create": "Crear proveedor",
+      "save": "Guardar cambios",
+      "created": "Proveedor creado.",
+      "updated": "Proveedor actualizado.",
+      "createError": "No se pudo crear el proveedor.",
+      "updateError": "No se pudo actualizar el proveedor."
     }
   }
 }

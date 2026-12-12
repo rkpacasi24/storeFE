@@ -10,6 +10,7 @@ import { ChangePasswordPage } from '../pages/ChangePasswordPage'
 import { CashRegisterPage } from '../pages/CashRegisterPage'
 import { UsersPage } from '../pages/UsersPage'
 import { ProductsPage } from '../pages/ProductsPage'
+import { SuppliersPage } from '../pages/SuppliersPage'
 import DashboardLayout from '../layouts/DashboardLayout'
 import { ROLE_ADMIN, ROLE_SELLER } from '../constants/roles'
 import { ROUTES } from '../constants/routes'
@@ -64,6 +65,17 @@ function AppRouter() {
         }
       >
         <Route index element={<ProductsPage />} />
+      </Route>
+
+      <Route
+        path={ROUTES.SUPPLIERS}
+        element={
+          <PrivateRoute allowedRoles={[ROLE_ADMIN]}>
+            <DashboardLayout />
+          </PrivateRoute>
+        }
+      >
+        <Route index element={<SuppliersPage />} />
       </Route>
 
       <Route

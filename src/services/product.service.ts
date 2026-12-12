@@ -11,7 +11,7 @@ export const productService = {
     return data.data
   },
 
-  async list({ search, category_id, company_id, trashed, ...params }: ProductListParams): Promise<Paginated<Product>> {
+  async list({ search, category_id, company_id, low_stock, trashed, ...params }: ProductListParams): Promise<Paginated<Product>> {
     const { data } = await api.get<Paginated<Product>>('/product', {
       params: {
         ...params,
@@ -20,6 +20,7 @@ export const productService = {
         ...(search && { search }),
         ...(category_id && { category_id }),
         ...(company_id && { company_id }),
+        ...(low_stock && { low_stock: 1 }),
         ...(trashed && { trashed }),
       },
     })

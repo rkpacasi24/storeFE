@@ -43,12 +43,16 @@ const StatusChip = ({ product }: { product: Product }) => {
   )
 }
 
-/** Stock in red when it ran out: the sale screen cannot sell it. */
-const StockText = ({ stock }: { stock: number }) => (
-  <Box component="span" sx={{ fontWeight: 600, color: stock > 0 ? 'inherit' : 'var(--color-error-text)' }}>
-    {stock}
-  </Box>
-)
+/** Red when it ran out (the sale screen cannot sell it), orange when it reached its minimum. */
+const StockText = ({ product }: { product: Product }) => {
+  const { stock, min_stock } = product
+  const color = stock <= 0 ? 'var(--color-error-text)' : min_stock !== null && stock <= min_stock ? 'var(--color-warning-text)' : 'inherit'
+  return (
+    <Box component="span" sx={{ fontWeight: 600, color }}>
+      {stock}
+    </Box>
+  )
+}
 
 const Actions = ({ product, onEdit, onToggleActive }: { product: Product; onEdit: () => void; onToggleActive: () => void }) => {
   const { t } = useTranslation()
@@ -145,7 +149,7 @@ export const ProductList = ({
                     {money(product.price)}
                   </TableCell>
                   <TableCell align="right">
-                    <StockText stock={product.stock} />
+                    <StockText product={product} />
                   </TableCell>
                   <TableCell align="center">
                     <StatusChip product={product} />
@@ -194,7 +198,7 @@ export const ProductList = ({
               <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1} sx={{ mt: 1.5 }}>
                 <Stack direction="row" spacing={1} alignItems="center">
                   <Typography variant="body2">
-                    {t('products.columns.stock')}: <StockText stock={product.stock} />
+                    {t('products.columns.stock')}: <StockText product={product} />
                   </Typography>
                   <StatusChip product={product} />
                 </Stack>

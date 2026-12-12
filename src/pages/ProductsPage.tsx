@@ -150,6 +150,18 @@ export const ProductsPage = () => {
             <MenuItem value="only">{t('products.filterInactive')}</MenuItem>
             <MenuItem value="with">{t('products.filterAll')}</MenuItem>
           </TextField>
+          <TextField
+            select
+            size="small"
+            label={t('products.columns.stock')}
+            value={filters.lowStock ? 'low' : ''}
+            onChange={(e) => changeFilter('lowStock', e.target.value === 'low')}
+            sx={{ flex: 1, minWidth: { md: 170 } }}
+            slotProps={emptySelectSlotProps}
+          >
+            <MenuItem value="">{t('products.allStock')}</MenuItem>
+            <MenuItem value="low">{t('products.lowStock')}</MenuItem>
+          </TextField>
         </Stack>
       </Stack>
 

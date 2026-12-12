@@ -31,11 +31,13 @@ interface Form {
   basePrice: number | undefined
   /** As typed, so the field can be empty while editing. */
   stock: string
+  /** '' means no minimum. */
+  minStock: string
 }
 
 type Errors = Partial<Record<keyof Form, string>>
 
-const EMPTY: Form = { name: '', categoryId: '', companyId: '', price: undefined, basePrice: undefined, stock: '0' }
+const EMPTY: Form = { name: '', categoryId: '', companyId: '', price: undefined, basePrice: undefined, stock: '0', minStock: '' }
 
 /** Backend field names to the form's. */
 const FIELD_OF: Record<string, keyof Form> = {
@@ -45,6 +47,7 @@ const FIELD_OF: Record<string, keyof Form> = {
   price: 'price',
   base_price: 'basePrice',
   stock: 'stock',
+  min_stock: 'minStock',
 }
 
 /** The backend's field errors (`{ errors: { field: [message] } }`), first message of each. */
@@ -61,13 +64,14 @@ const toRequest = (form: Form): CreateProductRequest => ({
   price: form.price ?? 0,
   base_price: form.basePrice ?? null,
   stock: Number(form.stock),
+  min_stock: form.minStock === '' ? null : Number(form.minStock),
 })
 
 // The selects only list active rows: a product's current one stays as an option even if it was deactivated.
 const withCurrent = <T extends { id: number }>(options: T[], current: T | null | undefined): T[] =>
   current && !options.some((option) => option.id === current.id) ? [...options, current] : options
 
-/** Create or edit a product: name, company, category, prices and stock. */
+/** Create or edit a product: name, company, category, prices, stock and minimum stock. */
 export const ProductFormModal = ({ productId, categories, companies, onClose, onSaved }: ProductFormModalProps) => {
   const { t } = useTranslation()
   const isEdit = productId !== null
@@ -92,6 +96,7 @@ export const ProductFormModal = ({ productId, categories, companies, onClose, on
           price: product.price ?? undefined,
           basePrice: product.base_price ?? undefined,
           stock: String(product.stock),
+          minStock: product.min_stock === null ? '' : String(product.min_stock),
         })
       })
       .catch(() => {
@@ -129,6 +134,7 @@ export const ProductFormModal = ({ productId, categories, companies, onClose, on
     if (request.price !== loaded?.price) body.price = request.price
     if (request.base_price !== loaded?.base_price) body.base_price = request.base_price
     if (request.stock !== loaded?.stock) body.stock = request.stock
+    if (request.min_stock !== loaded?.min_stock) body.min_stock = request.min_stock
     return body
   }
 
@@ -250,6 +256,15 @@ export const ProductFormModal = ({ productId, categories, companies, onClose, on
               onChange={(e) => STOCK_PATTERN.test(e.target.value) && set('stock')(e.target.value)}
               error={Boolean(errors.stock)}
               helperText={errors.stock ?? (isEdit ? t('products.form.stockHint') : undefined)}
+              slotProps={{ htmlInput: { inputMode: 'numeric' } }}
+              fullWidth
+            />
+            <TextField
+              label={t('products.form.minStock')}
+              value={form.minStock}
+              onChange={(e) => STOCK_PATTERN.test(e.target.value) && set('minStock')(e.target.value)}
+              error={Boolean(errors.minStock)}
+              helperText={errors.minStock ?? t('products.form.minStockHint')}
               slotProps={{ htmlInput: { inputMode: 'numeric' } }}
               fullWidth
             />

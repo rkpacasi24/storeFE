@@ -8,6 +8,7 @@ export interface ProductFilters {
   search: string
   categoryId: string
   companyId: string
+  lowStock: boolean
   trashed: ProductTrashedFilter
 }
 
@@ -16,7 +17,7 @@ const SEARCH_DELAY_MS = 350
 /** Paginated product list with its filters; the search waits until the user stops typing. */
 export const useProducts = () => {
   const { t } = useTranslation()
-  const [filters, setFilters] = useState<ProductFilters>({ search: '', categoryId: '', companyId: '', trashed: '' })
+  const [filters, setFilters] = useState<ProductFilters>({ search: '', categoryId: '', companyId: '', lowStock: false, trashed: '' })
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(0)
   const [rowsPerPage, setRowsPerPage] = useState(10)
@@ -31,7 +32,7 @@ export const useProducts = () => {
     return () => clearTimeout(timer)
   }, [filters.search])
 
-  const requestKey = JSON.stringify([page, rowsPerPage, search, filters.categoryId, filters.companyId, filters.trashed, version])
+  const requestKey = JSON.stringify([page, rowsPerPage, search, filters.categoryId, filters.companyId, filters.lowStock, filters.trashed, version])
   const loading = loadedKey !== requestKey
 
   useEffect(() => {
@@ -44,6 +45,7 @@ export const useProducts = () => {
         search,
         category_id: filters.categoryId,
         company_id: filters.companyId,
+        low_stock: filters.lowStock,
         trashed: filters.trashed,
       })
       .then((result) => {
@@ -65,7 +67,7 @@ export const useProducts = () => {
     return () => {
       active = false
     }
-  }, [page, rowsPerPage, search, filters.categoryId, filters.companyId, filters.trashed, requestKey, t])
+  }, [page, rowsPerPage, search, filters.categoryId, filters.companyId, filters.lowStock, filters.trashed, requestKey, t])
 
   const changeFilter = <K extends keyof ProductFilters>(key: K, value: ProductFilters[K]) => {
     setFilters((prev) => ({ ...prev, [key]: value }))

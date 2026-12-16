@@ -8,6 +8,7 @@ import Inventory2Icon from '@mui/icons-material/Inventory2'
 import CategoryIcon from '@mui/icons-material/Category'
 import BusinessIcon from '@mui/icons-material/Business'
 import LocalShippingIcon from '@mui/icons-material/LocalShipping'
+import ReceiptLongIcon from '@mui/icons-material/ReceiptLong'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight'
 import StorefrontIcon from '@mui/icons-material/Storefront'
@@ -26,6 +27,7 @@ const iconMap: Record<string, JSX.Element> = {
   CategoryIcon: <CategoryIcon fontSize="small" />,
   BusinessIcon: <BusinessIcon fontSize="small" />,
   LocalShippingIcon: <LocalShippingIcon fontSize="small" />,
+  ReceiptLongIcon: <ReceiptLongIcon fontSize="small" />,
 }
 
 const LG_BREAKPOINT = 1024

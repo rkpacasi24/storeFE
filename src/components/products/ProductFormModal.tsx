@@ -10,6 +10,7 @@ import { errorStatus } from '../../utils/apiError'
 import { brandFilledBtnSx, secondaryOutlinedBtnSx } from '../../constants/styleComponents'
 import { ModalStandard } from '../shared/ModalStandard'
 import { CurrencyInput } from '../shared/form/CurrencyInput'
+import { formatMoney } from '../../utils/money'
 
 const STOCK_PATTERN = /^\d{0,9}$/
 
@@ -179,7 +180,9 @@ export const ProductFormModal = ({ productId, categories, companies, onClose, on
   const loading = isEdit && !loaded
   const optionLabel = (row: { id: number; name: string }, active: { id: number }[]) =>
     active.some((option) => option.id === row.id) ? row.name : `${row.name} (${t('products.form.inactive')})`
-  const priceBelowCost = form.price !== undefined && form.basePrice !== undefined && form.price < form.basePrice
+  const profit = form.price !== undefined && form.basePrice !== undefined ? form.price - form.basePrice : undefined
+  const priceHint =
+    profit === undefined ? undefined : profit < 0 ? t('products.form.priceBelowCost') : t('products.form.profit', { amount: formatMoney(profit) })
 
   return (
     <ModalStandard isOpen onClose={onClose} title={t(isEdit ? 'products.form.editTitle' : 'products.form.createTitle')} width={520}>
@@ -200,48 +203,43 @@ export const ProductFormModal = ({ productId, categories, companies, onClose, on
               autoFocus
               fullWidth
             />
-            <TextField
-              select
-              label={t('products.form.company')}
-              value={form.companyId}
-              onChange={(e) => set('companyId')(e.target.value)}
-              error={Boolean(errors.companyId)}
-              helperText={errors.companyId}
-              slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}
-              fullWidth
-            >
-              <MenuItem value="">{t('products.noCompany')}</MenuItem>
-              {withCurrent(companies, loaded?.company).map((company) => (
-                <MenuItem key={company.id} value={String(company.id)}>
-                  {optionLabel(company, companies)}
-                </MenuItem>
-              ))}
-            </TextField>
-            <TextField
-              select
-              label={t('products.form.category')}
-              value={form.categoryId}
-              onChange={(e) => set('categoryId')(e.target.value)}
-              error={Boolean(errors.categoryId)}
-              helperText={errors.categoryId}
-              slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}
-              fullWidth
-            >
-              <MenuItem value="">{t('products.noCategory')}</MenuItem>
-              {withCurrent(categories, loaded?.category).map((category) => (
-                <MenuItem key={category.id} value={String(category.id)}>
-                  {optionLabel(category, categories)}
-                </MenuItem>
-              ))}
-            </TextField>
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-              <CurrencyInput
-                label={t('products.form.price')}
-                value={form.price}
-                onChange={set('price')}
-                error={errors.price}
-                helperText={priceBelowCost ? t('products.form.priceBelowCost') : undefined}
-              />
+            <Stack direction="row" spacing={2}>
+              <TextField
+                select
+                label={t('products.form.company')}
+                value={form.companyId}
+                onChange={(e) => set('companyId')(e.target.value)}
+                error={Boolean(errors.companyId)}
+                helperText={errors.companyId}
+                slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}
+                fullWidth
+              >
+                <MenuItem value="">{t('products.noCompany')}</MenuItem>
+                {withCurrent(companies, loaded?.company).map((company) => (
+                  <MenuItem key={company.id} value={String(company.id)}>
+                    {optionLabel(company, companies)}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                select
+                label={t('products.form.category')}
+                value={form.categoryId}
+                onChange={(e) => set('categoryId')(e.target.value)}
+                error={Boolean(errors.categoryId)}
+                helperText={errors.categoryId}
+                slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}
+                fullWidth
+              >
+                <MenuItem value="">{t('products.noCategory')}</MenuItem>
+                {withCurrent(categories, loaded?.category).map((category) => (
+                  <MenuItem key={category.id} value={String(category.id)}>
+                    {optionLabel(category, categories)}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Stack>
+            <Stack direction="row" spacing={2}>
               <CurrencyInput
                 label={t('products.form.basePrice')}
                 value={form.basePrice}
@@ -249,25 +247,34 @@ export const ProductFormModal = ({ productId, categories, companies, onClose, on
                 error={errors.basePrice}
                 helperText={t('products.form.basePriceHint')}
               />
+              <CurrencyInput
+                label={t('products.form.price')}
+                value={form.price}
+                onChange={set('price')}
+                error={errors.price}
+                helperText={priceHint}
+              />
             </Stack>
-            <TextField
-              label={t('products.form.stock')}
-              value={form.stock}
-              onChange={(e) => STOCK_PATTERN.test(e.target.value) && set('stock')(e.target.value)}
-              error={Boolean(errors.stock)}
-              helperText={errors.stock ?? (isEdit ? t('products.form.stockHint') : undefined)}
-              slotProps={{ htmlInput: { inputMode: 'numeric' } }}
-              fullWidth
-            />
-            <TextField
-              label={t('products.form.minStock')}
-              value={form.minStock}
-              onChange={(e) => STOCK_PATTERN.test(e.target.value) && set('minStock')(e.target.value)}
-              error={Boolean(errors.minStock)}
-              helperText={errors.minStock ?? t('products.form.minStockHint')}
-              slotProps={{ htmlInput: { inputMode: 'numeric' } }}
-              fullWidth
-            />
+            <Stack direction="row" spacing={2}>
+              <TextField
+                label={t('products.form.minStock')}
+                value={form.minStock}
+                onChange={(e) => STOCK_PATTERN.test(e.target.value) && set('minStock')(e.target.value)}
+                error={Boolean(errors.minStock)}
+                helperText={errors.minStock ?? t('products.form.minStockHint')}
+                slotProps={{ htmlInput: { inputMode: 'numeric' } }}
+                fullWidth
+              />
+              <TextField
+                label={t('products.form.stock')}
+                value={form.stock}
+                onChange={(e) => STOCK_PATTERN.test(e.target.value) && set('stock')(e.target.value)}
+                error={Boolean(errors.stock)}
+                helperText={errors.stock ?? (isEdit ? t('products.form.stockHint') : undefined)}
+                slotProps={{ htmlInput: { inputMode: 'numeric' } }}
+                fullWidth
+              />
+            </Stack>
             <Stack direction={{ xs: 'column-reverse', sm: 'row' }} spacing={1.5} justifyContent="flex-end" sx={{ pt: 1 }}>
               <Button variant="outlined" onClick={onClose} disabled={saving} sx={secondaryOutlinedBtnSx}>
                 {t('cashRegister.cancel')}

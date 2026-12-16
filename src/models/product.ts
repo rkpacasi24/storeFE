@@ -8,6 +8,8 @@ export interface Product {
   base_price: number | null
   price: number | null
   stock: number
+  /** null: the product never warns that it is running low. */
+  min_stock: number | null
   category_id: number | null
   category?: Category | null
   company_id: number | null
@@ -22,6 +24,7 @@ export interface CreateProductRequest {
   base_price: number | null
   price: number
   stock: number
+  min_stock: number | null
   category_id: number | null
   company_id: number | null
 }
@@ -38,5 +41,6 @@ export interface ProductListParams {
   search?: string
   category_id?: string
   company_id?: string
+  low_stock?: boolean
   trashed?: ProductTrashedFilter
 }

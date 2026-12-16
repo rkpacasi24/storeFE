@@ -46,6 +46,7 @@
     "sections": {},
     "cashRegister": "Caja de ventas",
     "products": "Productos",
+    "categories": "Categorías",
     "users": "Usuarios"
   },
   "menu": {
@@ -368,6 +369,52 @@
       "updated": "Producto actualizado.",
       "createError": "No se pudo crear el producto.",
       "updateError": "No se pudo actualizar el producto."
+    }
+  },
+  "categories": {
+    "title": "Categorías",
+    "create": "Crear categoría",
+    "search": "Buscar por nombre",
+    "filterActive": "Activas",
+    "filterInactive": "Desactivadas",
+    "filterAll": "Todas",
+    "columns": {
+      "name": "Nombre",
+      "status": "Estado",
+      "actions": "Acciones"
+    },
+    "active": "Activa",
+    "inactive": "Desactivada",
+    "empty": "No hay categorías para mostrar.",
+    "loadError": "No se pudieron cargar las categorías.",
+    "loadCategoryError": "No se pudo cargar la categoría.",
+    "edit": "Editar",
+    "editInactive": "Reactívala para editarla",
+    "deactivate": "Desactivar",
+    "restore": "Reactivar",
+    "deactivateTitle": "Desactivar categoría",
+    "deactivateMessage": "¿Desactivar {{name}}? Sus productos no se borran.",
+    "restoreTitle": "Reactivar categoría",
+    "restoreMessage": "¿Reactivar {{name}}? Volverá a aparecer al crear productos.",
+    "deactivated": "{{name}} fue desactivada.",
+    "restored": "{{name}} fue reactivada.",
+    "alreadyChanged": "La categoría ya había cambiado. Se actualizó la lista.",
+    "deactivateError": "No se pudo desactivar la categoría.",
+    "restoreError": "No se pudo reactivar la categoría.",
+    "form": {
+      "createTitle": "Crear categoría",
+      "editTitle": "Editar categoría",
+      "name": "Nombre",
+      "namePlaceholder": "Ej.: Lácteos",
+      "nameRequired": "El nombre es obligatorio.",
+      "nameTaken": "Ya existe una categoría con ese nombre.",
+      "noChanges": "No hiciste ningún cambio.",
+      "create": "Crear categoría",
+      "save": "Guardar cambios",
+      "created": "Categoría creada.",
+      "updated": "Categoría actualizada.",
+      "createError": "No se pudo crear la categoría.",
+      "updateError": "No se pudo actualizar la categoría."
     }
   }
 }

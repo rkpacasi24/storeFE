@@ -5,6 +5,7 @@ export const ROUTES = {
   PRODUCTS: '/product',
   CATEGORIES: '/category',
   COMPANIES: '/company',
+  SUPPLIERS: '/supplier',
   USERS: '/user',
   CHANGE_PASSWORD: '/change-password',
   FORBIDDEN: '/403',

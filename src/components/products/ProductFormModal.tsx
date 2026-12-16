@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'react-toastify'
 import { Button, CircularProgress, MenuItem, Stack, TextField } from '@mui/material'
 import type { Category } from '../../models/category'
+import type { Company } from '../../models/company'
 import type { CreateProductRequest, Product, UpdateProductRequest } from '../../models/product'
 import { productService } from '../../services/product.service'
 import { errorStatus } from '../../utils/apiError'
@@ -16,14 +17,16 @@ interface ProductFormModalProps {
   /** null creates a product; otherwise it is edited, read fresh from the backend. */
   productId: number | null
   categories: Category[]
+  companies: Company[]
   onClose: () => void
   onSaved: () => void
 }
 
 interface Form {
   name: string
-  /** '' means no category. */
+  /** '' means none. */
   categoryId: string
+  companyId: string
   price: number | undefined
   basePrice: number | undefined
   /** As typed, so the field can be empty while editing. */
@@ -32,10 +35,17 @@ interface Form {
 
 type Errors = Partial<Record<keyof Form, string>>
 
-const EMPTY: Form = { name: '', categoryId: '', price: undefined, basePrice: undefined, stock: '0' }
+const EMPTY: Form = { name: '', categoryId: '', companyId: '', price: undefined, basePrice: undefined, stock: '0' }
 
 /** Backend field names to the form's. */
-const FIELD_OF: Record<string, keyof Form> = { name: 'name', category_id: 'categoryId', price: 'price', base_price: 'basePrice', stock: 'stock' }
+const FIELD_OF: Record<string, keyof Form> = {
+  name: 'name',
+  category_id: 'categoryId',
+  company_id: 'companyId',
+  price: 'price',
+  base_price: 'basePrice',
+  stock: 'stock',
+}
 
 /** The backend's field errors (`{ errors: { field: [message] } }`), first message of each. */
 const backendFieldErrors = (error: unknown): Errors => {
@@ -47,13 +57,18 @@ const backendFieldErrors = (error: unknown): Errors => {
 const toRequest = (form: Form): CreateProductRequest => ({
   name: form.name.trim(),
   category_id: form.categoryId ? Number(form.categoryId) : null,
+  company_id: form.companyId ? Number(form.companyId) : null,
   price: form.price ?? 0,
   base_price: form.basePrice ?? null,
   stock: Number(form.stock),
 })
 
-/** Create or edit a product: name, category, prices and stock. */
-export const ProductFormModal = ({ productId, categories, onClose, onSaved }: ProductFormModalProps) => {
+// The selects only list active rows: a product's current one stays as an option even if it was deactivated.
+const withCurrent = <T extends { id: number }>(options: T[], current: T | null | undefined): T[] =>
+  current && !options.some((option) => option.id === current.id) ? [...options, current] : options
+
+/** Create or edit a product: name, company, category, prices and stock. */
+export const ProductFormModal = ({ productId, categories, companies, onClose, onSaved }: ProductFormModalProps) => {
   const { t } = useTranslation()
   const isEdit = productId !== null
   const [loaded, setLoaded] = useState<Product | null>(null)
@@ -73,6 +88,7 @@ export const ProductFormModal = ({ productId, categories, onClose, onSaved }: Pr
         setForm({
           name: product.name ?? '',
           categoryId: product.category_id ? String(product.category_id) : '',
+          companyId: product.company_id ? String(product.company_id) : '',
           price: product.price ?? undefined,
           basePrice: product.base_price ?? undefined,
           stock: String(product.stock),
@@ -109,6 +125,7 @@ export const ProductFormModal = ({ productId, categories, onClose, onSaved }: Pr
     const body: UpdateProductRequest = {}
     if (request.name !== loaded?.name) body.name = request.name
     if (request.category_id !== loaded?.category_id) body.category_id = request.category_id
+    if (request.company_id !== loaded?.company_id) body.company_id = request.company_id
     if (request.price !== loaded?.price) body.price = request.price
     if (request.base_price !== loaded?.base_price) body.base_price = request.base_price
     if (request.stock !== loaded?.stock) body.stock = request.stock
@@ -154,6 +171,8 @@ export const ProductFormModal = ({ productId, categories, onClose, onSaved }: Pr
   }
 
   const loading = isEdit && !loaded
+  const optionLabel = (row: { id: number; name: string }, active: { id: number }[]) =>
+    active.some((option) => option.id === row.id) ? row.name : `${row.name} (${t('products.form.inactive')})`
   const priceBelowCost = form.price !== undefined && form.basePrice !== undefined && form.price < form.basePrice
 
   return (
@@ -177,6 +196,23 @@ export const ProductFormModal = ({ productId, categories, onClose, onSaved }: Pr
             />
             <TextField
               select
+              label={t('products.form.company')}
+              value={form.companyId}
+              onChange={(e) => set('companyId')(e.target.value)}
+              error={Boolean(errors.companyId)}
+              helperText={errors.companyId}
+              slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}
+              fullWidth
+            >
+              <MenuItem value="">{t('products.noCompany')}</MenuItem>
+              {withCurrent(companies, loaded?.company).map((company) => (
+                <MenuItem key={company.id} value={String(company.id)}>
+                  {optionLabel(company, companies)}
+                </MenuItem>
+              ))}
+            </TextField>
+            <TextField
+              select
               label={t('products.form.category')}
               value={form.categoryId}
               onChange={(e) => set('categoryId')(e.target.value)}
@@ -186,9 +222,9 @@ export const ProductFormModal = ({ productId, categories, onClose, onSaved }: Pr
               fullWidth
             >
               <MenuItem value="">{t('products.noCategory')}</MenuItem>
-              {categories.map((category) => (
+              {withCurrent(categories, loaded?.category).map((category) => (
                 <MenuItem key={category.id} value={String(category.id)}>
-                  {category.name}
+                  {optionLabel(category, categories)}
                 </MenuItem>
               ))}
             </TextField>

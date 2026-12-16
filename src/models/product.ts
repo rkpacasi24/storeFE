@@ -1,4 +1,5 @@
 import type { Category } from './category'
+import type { Company } from './company'
 
 export interface Product {
   id: number
@@ -9,6 +10,8 @@ export interface Product {
   stock: number
   category_id: number | null
   category?: Category | null
+  company_id: number | null
+  company?: Company | null
   /** Soft delete: null while the product is active. */
   deleted_at?: string | null
 }
@@ -20,6 +23,7 @@ export interface CreateProductRequest {
   price: number
   stock: number
   category_id: number | null
+  company_id: number | null
 }
 
 /** Body of PUT /product/:id: only the fields that changed. */
@@ -33,5 +37,6 @@ export interface ProductListParams {
   per_page: number
   search?: string
   category_id?: string
+  company_id?: string
   trashed?: ProductTrashedFilter
 }

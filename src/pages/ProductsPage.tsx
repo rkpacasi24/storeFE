@@ -5,9 +5,11 @@ import { Button, InputAdornment, MenuItem, Stack, TextField, Typography } from '
 import AddIcon from '@mui/icons-material/Add'
 import SearchIcon from '@mui/icons-material/Search'
 import type { Category } from '../models/category'
+import type { Company } from '../models/company'
 import type { Product, ProductTrashedFilter } from '../models/product'
 import { productService } from '../services/product.service'
 import { categoryService } from '../services/category.service'
+import { companyService } from '../services/company.service'
 import { useProducts } from '../hooks/useProducts'
 import { errorStatus } from '../utils/apiError'
 import { brandFilledBtnSx } from '../constants/styleComponents'
@@ -26,6 +28,7 @@ export const ProductsPage = () => {
   const list = useProducts()
   const { filters, changeFilter, reload } = list
   const [categories, setCategories] = useState<Category[]>([])
+  const [companies, setCompanies] = useState<Company[]>([])
   const [editing, setEditing] = useState<Editing>(undefined)
   const [toggling, setToggling] = useState<Product | null>(null)
   const [saving, setSaving] = useState(false)
@@ -36,6 +39,10 @@ export const ProductsPage = () => {
       .all()
       .then((result) => active && setCategories(result))
       .catch(() => active && toast.error(t('products.loadCategoriesError')))
+    companyService
+      .all()
+      .then((result) => active && setCompanies(result))
+      .catch(() => active && toast.error(t('products.loadCompaniesError')))
     return () => {
       active = false
     }
@@ -97,7 +104,23 @@ export const ProductsPage = () => {
           }}
           fullWidth
         />
-        <Stack direction="row" spacing={1.5} sx={{ width: { xs: '100%', md: 'auto' } }}>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ width: { xs: '100%', md: 'auto' } }}>
+          <TextField
+            select
+            size="small"
+            label={t('products.columns.company')}
+            value={filters.companyId}
+            onChange={(e) => changeFilter('companyId', e.target.value)}
+            sx={{ flex: 1, minWidth: { md: 170 } }}
+            slotProps={emptySelectSlotProps}
+          >
+            <MenuItem value="">{t('products.allCompanies')}</MenuItem>
+            {companies.map((company) => (
+              <MenuItem key={company.id} value={String(company.id)}>
+                {company.name}
+              </MenuItem>
+            ))}
+          </TextField>
           <TextField
             select
             size="small"
@@ -143,7 +166,14 @@ export const ProductsPage = () => {
       />
 
       {editing !== undefined && (
-        <ProductFormModal key={editing?.id ?? 'new'} productId={editing?.id ?? null} categories={categories} onClose={closeForm} onSaved={reload} />
+        <ProductFormModal
+          key={editing?.id ?? 'new'}
+          productId={editing?.id ?? null}
+          categories={categories}
+          companies={companies}
+          onClose={closeForm}
+          onSaved={reload}
+        />
       )}
 
       <ConfirmDialog

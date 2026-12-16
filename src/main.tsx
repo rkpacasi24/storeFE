@@ -5,10 +5,10 @@ import './index.css'
 import AppRouter from './routes/AppRouter'
 import { I18nextProvider } from 'react-i18next'
 import { i18n } from './i18n/i18nConfig'
-import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import ThemeSync from './components/shared/ThemeSync'
 import AppThemeProvider from './components/shared/AppThemeProvider'
+import ThemedToastContainer from './components/shared/ThemedToastContainer'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -18,7 +18,7 @@ createRoot(document.getElementById('root')!).render(
         <AppThemeProvider>
           <AppRouter />
         </AppThemeProvider>
-        <ToastContainer position="bottom-right" theme="auto" />
+        <ThemedToastContainer />
       </I18nextProvider>
     </BrowserRouter>
   </StrictMode>

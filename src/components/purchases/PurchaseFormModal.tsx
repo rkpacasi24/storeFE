@@ -12,12 +12,9 @@ import { purchaseService } from '../../services/purchase.service'
 import { errorStatus } from '../../utils/apiError'
 import { formatMoney, fromCents, toCents } from '../../utils/money'
 import { formatDay, todayDay } from '../../utils/date'
-import { brandFilledBtnSx, secondaryOutlinedBtnSx } from '../../constants/styleComponents'
+import { brandFilledBtnSx, halfOnMobileSx, secondaryOutlinedBtnSx } from '../../constants/styleComponents'
 import { ModalStandard } from '../shared/ModalStandard'
 import { CurrencyInput } from '../shared/form/CurrencyInput'
-
-/** Side by side on a phone, each taking half the row. */
-const halfOnMobileSx = { flex: { xs: 1, sm: 'none' } }
 
 const UNITS_PATTERN = /^\d{0,6}$/
 const MAX_NOTE = 255

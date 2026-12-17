@@ -13,6 +13,9 @@ export const actionButtonBaseSx = {
   '&.Mui-disabled': { opacity: 0.35, color: 'var(--color-muted)', borderColor: 'var(--color-line)', backgroundColor: 'transparent' },
 } as const
 
+/** A pair of action buttons side by side on a phone, each taking half the row; from `sm` up they keep their width. */
+export const halfOnMobileSx = { flex: { xs: 1, sm: 'none' } } as const
+
 /** Neutral outlined button (e.g. Cancel). */
 export const secondaryOutlinedBtnSx = {
   ...actionButtonBaseSx,
@@ -191,7 +194,7 @@ export const modalBoxSx = {
   bgcolor: 'var(--color-surface)',
   color: 'var(--color-default)',
   boxShadow: 24,
-  p: { xs: 2.5, sm: 4 },
+  p: { xs: 2, sm: 4 },
   borderRadius: 2,
   border: '1px solid var(--color-line)',
   maxHeight: '90vh',

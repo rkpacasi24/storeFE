@@ -21,7 +21,7 @@ function DashboardLayout() {
     <div className="flex h-screen w-full bg-canvas overflow-hidden font-sans transition-colors">
       <LeftNavBar />
 
-      <div className="flex flex-col flex-1 h-full p-4 lg:p-6 overflow-hidden min-w-0">
+      <div className="flex flex-col flex-1 h-full p-2 sm:p-4 lg:p-6 overflow-hidden min-w-0">
         <TopBar />
 
         <main

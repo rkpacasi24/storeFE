@@ -83,7 +83,7 @@ export const CategoryList = ({
       }}
     >
       <TableContainer sx={{ display: { xs: 'none', md: 'block' } }}>
-        <Table size="medium" aria-label={t('categories.title')}>
+        <Table aria-label={t('categories.title')}>
           <TableHead>
             <TableRow>
               {COLUMNS.map((column) => (

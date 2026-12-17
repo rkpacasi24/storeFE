@@ -49,7 +49,7 @@ export const PurchaseList = ({
       }}
     >
       <TableContainer sx={{ display: { xs: 'none', md: 'block' } }}>
-        <Table size="medium" aria-label={t('purchases.title')}>
+        <Table aria-label={t('purchases.title')}>
           <TableHead>
             <TableRow>
               {COLUMNS.map((column) => (

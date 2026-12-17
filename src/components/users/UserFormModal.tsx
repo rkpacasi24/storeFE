@@ -8,8 +8,10 @@ import { userService } from '../../services/user.service'
 import { ROLE_ADMIN, ROLE_SELLER } from '../../constants/roles'
 import { getRoleLabel } from '../../utils/roleLabel'
 import { errorStatus } from '../../utils/apiError'
-import { brandFilledBtnSx, secondaryOutlinedBtnSx } from '../../constants/styleComponents'
+import { brandFilledBtnSx, secondaryOutlinedBtnSx, halfOnMobileSx } from '../../constants/styleComponents'
 import { ModalStandard } from '../shared/ModalStandard'
+
+const FORM_ID = 'user-form'
 
 const ROLES = [ROLE_ADMIN, ROLE_SELLER]
 const MIN_PASSWORD = 8
@@ -156,15 +158,33 @@ export const UserFormModal = ({ userId, isSelf, onClose, onSaved }: UserFormModa
     ),
   }
 
+  const footer = loading ? undefined : (
+    <Stack direction="row" spacing={1.5} justifyContent="flex-end">
+      <Button variant="outlined" onClick={onClose} disabled={saving} sx={{ ...secondaryOutlinedBtnSx, ...halfOnMobileSx }}>
+        {t('cashRegister.cancel')}
+      </Button>
+      <Button type="submit" form={FORM_ID} variant="contained" disabled={saving} sx={{ ...brandFilledBtnSx, ...halfOnMobileSx }}>
+        {t(isEdit ? 'users.form.save' : 'users.form.create')}
+      </Button>
+    </Stack>
+  )
+
   return (
-    <ModalStandard isOpen onClose={onClose} title={t(isEdit ? 'users.form.editTitle' : 'users.form.createTitle')} width={520}>
+    <ModalStandard
+      isOpen
+      onClose={onClose}
+      title={t(isEdit ? 'users.form.editTitle' : 'users.form.createTitle')}
+      width={520}
+      fullScreenOnMobile
+      footer={footer}
+    >
       {loading ? (
         <Stack alignItems="center" sx={{ py: 6 }}>
           <CircularProgress size={28} />
         </Stack>
       ) : (
-        <form onSubmit={handleSubmit} noValidate>
-          <Stack spacing={2} sx={{ pt: 1 }}>
+        <form id={FORM_ID} onSubmit={handleSubmit} noValidate>
+          <Stack spacing={1.5} sx={{ pt: 1 }}>
             <TextField
               label={t('users.form.name')}
               value={form.name}
@@ -226,14 +246,6 @@ export const UserFormModal = ({ userId, isSelf, onClose, onSaved }: UserFormModa
                 slotProps={{ htmlInput: { maxLength: 72 } }}
                 fullWidth
               />
-            </Stack>
-            <Stack direction={{ xs: 'column-reverse', sm: 'row' }} spacing={1.5} justifyContent="flex-end" sx={{ pt: 1 }}>
-              <Button variant="outlined" onClick={onClose} disabled={saving} sx={secondaryOutlinedBtnSx}>
-                {t('cashRegister.cancel')}
-              </Button>
-              <Button type="submit" variant="contained" disabled={saving} sx={brandFilledBtnSx}>
-                {t(isEdit ? 'users.form.save' : 'users.form.create')}
-              </Button>
             </Stack>
           </Stack>
         </form>

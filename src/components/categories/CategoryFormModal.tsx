@@ -5,7 +5,7 @@ import { Button, CircularProgress, Stack, TextField } from '@mui/material'
 import type { Category } from '../../models/category'
 import { categoryService } from '../../services/category.service'
 import { errorStatus } from '../../utils/apiError'
-import { brandFilledBtnSx, secondaryOutlinedBtnSx } from '../../constants/styleComponents'
+import { brandFilledBtnSx, secondaryOutlinedBtnSx, halfOnMobileSx } from '../../constants/styleComponents'
 import { ModalStandard } from '../shared/ModalStandard'
 
 const MAX_NAME = 100
@@ -115,11 +115,11 @@ export const CategoryFormModal = ({ categoryId, onClose, onSaved }: CategoryForm
               autoFocus
               fullWidth
             />
-            <Stack direction={{ xs: 'column-reverse', sm: 'row' }} spacing={1.5} justifyContent="flex-end" sx={{ pt: 1 }}>
-              <Button variant="outlined" onClick={onClose} disabled={saving} sx={secondaryOutlinedBtnSx}>
+            <Stack direction="row" spacing={1.5} justifyContent="flex-end" sx={{ pt: 1 }}>
+              <Button variant="outlined" onClick={onClose} disabled={saving} sx={{ ...secondaryOutlinedBtnSx, ...halfOnMobileSx }}>
                 {t('cashRegister.cancel')}
               </Button>
-              <Button type="submit" variant="contained" disabled={saving} sx={brandFilledBtnSx}>
+              <Button type="submit" variant="contained" disabled={saving} sx={{ ...brandFilledBtnSx, ...halfOnMobileSx }}>
                 {t(isEdit ? 'categories.form.save' : 'categories.form.create')}
               </Button>
             </Stack>

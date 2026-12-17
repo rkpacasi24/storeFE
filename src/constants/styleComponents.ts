@@ -137,34 +137,6 @@ export const cartFooterBtnSx = {
 }
 
 /** Info cards of the shift on the sale screen (start date, initial balance, expenses). */
-export const shiftInfoCardSx = {
-  p: '10px',
-  borderRadius: '12px',
-  backgroundColor: 'var(--color-overlay)',
-  border: '1px solid var(--color-line)',
-  minWidth: 0,
-  display: 'flex',
-  flexDirection: 'column' as const,
-  gap: '4px',
-}
-
-export const shiftInfoLabelSx = {
-  color: 'var(--color-secondary)',
-  textTransform: 'uppercase' as const,
-  letterSpacing: '0.06em',
-  fontSize: 11,
-  fontWeight: 700,
-  whiteSpace: 'nowrap' as const,
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-}
-
-export const shiftInfoValueSx = {
-  color: 'var(--color-default)',
-  fontSize: '0.85rem',
-  fontWeight: 700,
-}
-
 export const drawerPaperSx = {
   backgroundColor: 'var(--color-surface)',
   color: 'var(--color-default)',

@@ -35,6 +35,15 @@ const tokens = {
 
 type Mode = keyof typeof tokens
 
+const PHONE_UP = '@media (min-width:600px)'
+
+/** Headings a step smaller on a phone; from `sm` up they keep MUI's sizes. */
+const typography: ThemeOptions['typography'] = {
+  h4: { fontSize: '1.75rem', [PHONE_UP]: { fontSize: '2.125rem' } },
+  h5: { fontSize: '1.25rem', [PHONE_UP]: { fontSize: '1.5rem' } },
+  h6: { fontSize: '1.125rem', [PHONE_UP]: { fontSize: '1.25rem' } },
+}
+
 const themeOptions = (mode: Mode): ThemeOptions => {
   const color = tokens[mode]
   return {
@@ -44,7 +53,12 @@ const themeOptions = (mode: Mode): ThemeOptions => {
       text: { primary: color.default, secondary: color.secondary, disabled: color.disabled },
       divider: color.line,
     },
+    typography,
     components: {
+      // Compact by default: 40px fields and denser table rows on every screen.
+      MuiTextField: { defaultProps: { size: 'small' } },
+      MuiFormControl: { defaultProps: { size: 'small' } },
+      MuiTable: { defaultProps: { size: 'small' } },
       MuiPaper: { styleOverrides: { root: { backgroundImage: 'none' } } },
       MuiMenu: {
         styleOverrides: {
@@ -52,6 +66,7 @@ const themeOptions = (mode: Mode): ThemeOptions => {
         },
       },
       MuiAutocomplete: {
+        defaultProps: { size: 'small' },
         styleOverrides: {
           paper: { border: `1px solid ${color.line}`, borderRadius: 12, boxShadow: '0 12px 30px rgba(15, 23, 42, 0.10)' },
           option: { color: color.default },

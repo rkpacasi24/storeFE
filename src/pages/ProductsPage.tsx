@@ -73,7 +73,7 @@ export const ProductsPage = () => {
   }
 
   return (
-    <div className="p-3 sm:p-6 lg:p-8 flex flex-col gap-4">
+    <div className="p-3 sm:p-5 lg:p-8 flex flex-col gap-3 sm:gap-4">
       <Typography component="h1" variant="h5" fontWeight={800}>
         {t('products.title')}
       </Typography>

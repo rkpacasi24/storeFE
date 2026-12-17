@@ -118,7 +118,7 @@ export const SupplierList = ({
       }}
     >
       <TableContainer sx={{ display: { xs: 'none', md: 'block' } }}>
-        <Table size="medium" aria-label={t('suppliers.title')}>
+        <Table aria-label={t('suppliers.title')}>
           <TableHead>
             <TableRow>
               {COLUMNS.map((column) => (

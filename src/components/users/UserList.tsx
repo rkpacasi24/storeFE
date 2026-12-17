@@ -85,7 +85,7 @@ export const UserList = ({
     >
       {/* Desktop and tablet: table. */}
       <TableContainer sx={{ display: { xs: 'none', md: 'block' } }}>
-        <Table size="medium" aria-label={t('users.title')}>
+        <Table aria-label={t('users.title')}>
           <TableHead>
             <TableRow>
               {['name', 'email', 'role', 'status', 'actions'].map((column) => (

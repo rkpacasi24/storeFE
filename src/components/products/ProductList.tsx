@@ -104,7 +104,7 @@ export const ProductList = ({
     >
       {/* Desktop and tablet: table. */}
       <TableContainer sx={{ display: { xs: 'none', md: 'block' } }}>
-        <Table size="medium" aria-label={t('products.title')}>
+        <Table aria-label={t('products.title')}>
           <TableHead>
             <TableRow>
               {COLUMNS.map((column) => (

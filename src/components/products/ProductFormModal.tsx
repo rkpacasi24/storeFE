@@ -7,10 +7,12 @@ import type { Company } from '../../models/company'
 import type { CreateProductRequest, Product, UpdateProductRequest } from '../../models/product'
 import { productService } from '../../services/product.service'
 import { errorStatus } from '../../utils/apiError'
-import { brandFilledBtnSx, secondaryOutlinedBtnSx } from '../../constants/styleComponents'
+import { brandFilledBtnSx, secondaryOutlinedBtnSx, halfOnMobileSx } from '../../constants/styleComponents'
 import { ModalStandard } from '../shared/ModalStandard'
 import { CurrencyInput } from '../shared/form/CurrencyInput'
 import { formatMoney } from '../../utils/money'
+
+const FORM_ID = 'product-form'
 
 const STOCK_PATTERN = /^\d{0,9}$/
 
@@ -184,15 +186,33 @@ export const ProductFormModal = ({ productId, categories, companies, onClose, on
   const priceHint =
     profit === undefined ? undefined : profit < 0 ? t('products.form.priceBelowCost') : t('products.form.profit', { amount: formatMoney(profit) })
 
+  const footer = loading ? undefined : (
+    <Stack direction="row" spacing={1.5} justifyContent="flex-end">
+      <Button variant="outlined" onClick={onClose} disabled={saving} sx={{ ...secondaryOutlinedBtnSx, ...halfOnMobileSx }}>
+        {t('cashRegister.cancel')}
+      </Button>
+      <Button type="submit" form={FORM_ID} variant="contained" disabled={saving} sx={{ ...brandFilledBtnSx, ...halfOnMobileSx }}>
+        {t(isEdit ? 'products.form.save' : 'products.form.create')}
+      </Button>
+    </Stack>
+  )
+
   return (
-    <ModalStandard isOpen onClose={onClose} title={t(isEdit ? 'products.form.editTitle' : 'products.form.createTitle')} width={520}>
+    <ModalStandard
+      isOpen
+      onClose={onClose}
+      title={t(isEdit ? 'products.form.editTitle' : 'products.form.createTitle')}
+      width={520}
+      fullScreenOnMobile
+      footer={footer}
+    >
       {loading ? (
         <Stack alignItems="center" sx={{ py: 6 }}>
           <CircularProgress size={28} />
         </Stack>
       ) : (
-        <form onSubmit={handleSubmit} noValidate>
-          <Stack spacing={2} sx={{ pt: 1 }}>
+        <form id={FORM_ID} onSubmit={handleSubmit} noValidate>
+          <Stack spacing={1.5} sx={{ pt: 1 }}>
             <TextField
               label={t('products.form.name')}
               value={form.name}
@@ -274,14 +294,6 @@ export const ProductFormModal = ({ productId, categories, companies, onClose, on
                 slotProps={{ htmlInput: { inputMode: 'numeric' } }}
                 fullWidth
               />
-            </Stack>
-            <Stack direction={{ xs: 'column-reverse', sm: 'row' }} spacing={1.5} justifyContent="flex-end" sx={{ pt: 1 }}>
-              <Button variant="outlined" onClick={onClose} disabled={saving} sx={secondaryOutlinedBtnSx}>
-                {t('cashRegister.cancel')}
-              </Button>
-              <Button type="submit" variant="contained" disabled={saving} sx={brandFilledBtnSx}>
-                {t(isEdit ? 'products.form.save' : 'products.form.create')}
-              </Button>
             </Stack>
           </Stack>
         </form>

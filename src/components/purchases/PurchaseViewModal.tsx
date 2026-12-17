@@ -8,7 +8,7 @@ import { purchaseService } from '../../services/purchase.service'
 import { errorStatus } from '../../utils/apiError'
 import { formatMoney } from '../../utils/money'
 import { formatDateTime, formatDay } from '../../utils/date'
-import { errorFilledBtnSx, secondaryOutlinedBtnSx } from '../../constants/styleComponents'
+import { errorFilledBtnSx, secondaryOutlinedBtnSx, halfOnMobileSx } from '../../constants/styleComponents'
 import { ModalStandard } from '../shared/ModalStandard'
 import { PurchaseStatusChip } from './PurchaseStatusChip'
 
@@ -186,11 +186,21 @@ export const PurchaseViewModal = ({ purchaseId, onClose, onChanged }: PurchaseVi
           {purchase.status === 'VALID' && (
             <>
               <Divider sx={{ borderColor: 'var(--color-line)' }} />
-              <Stack direction={{ xs: 'column-reverse', sm: 'row' }} spacing={1.5} justifyContent="flex-end">
-                <Button variant="outlined" onClick={voiding ? () => setVoiding(false) : onClose} disabled={saving} sx={secondaryOutlinedBtnSx}>
+              <Stack direction="row" spacing={1.5} justifyContent="flex-end">
+                <Button
+                  variant="outlined"
+                  onClick={voiding ? () => setVoiding(false) : onClose}
+                  disabled={saving}
+                  sx={{ ...secondaryOutlinedBtnSx, ...halfOnMobileSx }}
+                >
                   {t(voiding ? 'cashRegister.cancel' : 'purchases.view.close')}
                 </Button>
-                <Button variant="contained" onClick={voiding ? handleVoid : () => setVoiding(true)} disabled={saving} sx={errorFilledBtnSx}>
+                <Button
+                  variant="contained"
+                  onClick={voiding ? handleVoid : () => setVoiding(true)}
+                  disabled={saving}
+                  sx={{ ...errorFilledBtnSx, ...halfOnMobileSx }}
+                >
                   {t(voiding ? 'purchases.void.confirm' : 'purchases.void.button')}
                 </Button>
               </Stack>

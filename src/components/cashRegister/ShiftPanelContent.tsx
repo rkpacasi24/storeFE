@@ -17,7 +17,15 @@ import { RegisterExpenseModal } from './RegisterExpenseModal'
 
 const closeShiftButtonSx = outlinedToneBtnSx('error', outlinedActionBtnSmSx)
 
-const Stat = ({ label, value, detail, className = '' }: { label: string; value: string; detail: ReactNode; className?: string }) => (
+interface StatProps {
+  label: string
+  value: string
+  detail: ReactNode
+  valueColor?: string
+  className?: string
+}
+
+const Stat = ({ label, value, detail, valueColor = 'var(--color-default)', className = '' }: StatProps) => (
   <Box className={`min-w-0 px-3 py-2 ${className}`}>
     <Typography
       component="span"
@@ -26,10 +34,7 @@ const Stat = ({ label, value, detail, className = '' }: { label: string; value: 
     >
       {label}
     </Typography>
-    <Typography
-      noWrap
-      sx={{ fontSize: { xs: '1.5rem', sm: '1.3rem' }, fontWeight: 800, color: 'var(--color-default)', fontVariantNumeric: 'tabular-nums' }}
-    >
+    <Typography noWrap sx={{ fontSize: { xs: '1.5rem', sm: '1.3rem' }, fontWeight: 800, color: valueColor, fontVariantNumeric: 'tabular-nums' }}>
       {value}
     </Typography>
     <Typography component="div" sx={{ fontSize: { xs: '0.85rem', sm: '0.75rem' }, color: 'var(--color-secondary)', lineHeight: 1.3 }}>
@@ -65,19 +70,19 @@ export const ShiftPanelContent = ({ shift, history, compact = false }: ShiftPane
   )
   const sales = shift.today?.sales ?? { count: 0, total: 0 }
   const mySales = shift.today?.my_sales ?? { count: 0, total: 0 }
+  const profit = shift.today?.profit
 
-  /** The close modal works on fresh totals: the shift is read again before it opens. */
+  /** The close modal works on fresh totals and the shift's profit: the shift is read again before it opens. */
   const openCloseCash = async () => {
     setLoadingClose(true)
     try {
-      const { shift: active } = await shiftService.active()
-      if (!active) {
+      const fresh = await shiftService.show(shift.id)
+      if (fresh.status !== 'OPEN') {
         toast.error(t('cashRegister.close.stale'))
         setShift(null)
         return
       }
-      setShift(active)
-      setClosing(active)
+      setClosing(fresh)
     } catch {
       toast.error(t('cashRegister.close.error'))
     } finally {
@@ -132,12 +137,22 @@ export const ShiftPanelContent = ({ shift, history, compact = false }: ShiftPane
           value={formatMoney(sales.total)}
           detail={t('cashRegister.shift.salesCount', { count: sales.count })}
         />
-        <Stat
-          className={compact ? 'border-t border-line' : ''}
-          label={t('cashRegister.shift.mySales')}
-          value={formatMoney(mySales.total)}
-          detail={t('cashRegister.shift.salesCount', { count: mySales.count })}
-        />
+        {session.isAdmin && profit ? (
+          <Stat
+            className={compact ? 'border-t border-line' : ''}
+            label={t('cashRegister.shift.todayProfit')}
+            value={formatMoney(profit.profit)}
+            valueColor="var(--color-success-text)"
+            detail={t('cashRegister.shift.afterExpenses', { amount: formatMoney(profit.net_profit) })}
+          />
+        ) : (
+          <Stat
+            className={compact ? 'border-t border-line' : ''}
+            label={t('cashRegister.shift.mySales')}
+            value={formatMoney(mySales.total)}
+            detail={t('cashRegister.shift.salesCount', { count: mySales.count })}
+          />
+        )}
       </Box>
 
       <Box className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1">

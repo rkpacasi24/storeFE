@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next'
-import { Button, Divider, Paper, Stack, Typography } from '@mui/material'
+import { Box, Button, Divider, Paper, Stack, Typography } from '@mui/material'
 import type { Shift } from '../../models/shift'
 import { formatMoney } from '../../utils/money'
 import { formatDateTime } from '../../utils/date'
 import { brandFilledBtnSx } from '../../constants/styleComponents'
 import { usePaymentMethodName } from './usePaymentMethodName'
 import { useShiftStore } from '../../store/shift'
+import { ProfitLines } from './ProfitLines'
 
 const SummaryRow = ({ label, value, highlight = false }: { label: string; value?: string; highlight?: boolean }) => (
   <Stack
@@ -62,6 +63,16 @@ export const ShiftCloseSummary = ({ shift, onDone }: { shift: Shift; onDone: () 
               </Typography>
               <Typography sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{shift.closing_notes}</Typography>
             </Stack>
+          )}
+
+          {shift.profit && (
+            <>
+              <Divider sx={{ borderColor: 'var(--color-line)' }} />
+              <Typography fontWeight={700}>{t('cashRegister.summary.profitTitle')}</Typography>
+              <Box sx={{ px: 1.5 }}>
+                <ProfitLines profit={shift.profit} />
+              </Box>
+            </>
           )}
 
           <Divider sx={{ borderColor: 'var(--color-line)' }} />

@@ -1,3 +1,8 @@
+export interface UserRef {
+  id: number
+  name: string
+}
+
 export type ShiftStatus = 'OPEN' | 'CLOSED'
 
 export interface PaymentMethod {
@@ -44,15 +49,33 @@ export interface SalesSummary {
   total: number
 }
 
-/** Valid sales of today: the whole store and the session user. */
+/**
+ * Sales and profit (ADMIN only): profit = sales - purchase price of what was sold;
+ * net_profit = profit - expenses. Products sold without a purchase price count in
+ * sales and in without_cost, not in profit.
+ */
+export interface ProfitTotals {
+  sales: number
+  sales_count: number
+  cost: number
+  profit: number
+  without_cost: { items: number; sales: number }
+}
+
+export interface ProfitSummary extends ProfitTotals {
+  expenses: number
+  net_profit: number
+}
+
+export interface ProfitWithSellers extends ProfitSummary {
+  by_seller: (ProfitTotals & { user: UserRef })[]
+}
+
+/** Valid sales of today: the whole store and the session user; profit for ADMIN. */
 export interface TodaySales {
   sales: SalesSummary
   my_sales: SalesSummary
-}
-
-export interface UserRef {
-  id: number
-  name: string
+  profit?: ProfitSummary
 }
 
 export interface Shift {
@@ -73,6 +96,8 @@ export interface Shift {
   closed_by?: UserRef | null
   totals?: ShiftTotals
   today?: TodaySales
+  /** Sales and profit of this shift, for ADMIN. */
+  profit?: ProfitWithSellers
   reconciliations?: Reconciliation[]
 }
 

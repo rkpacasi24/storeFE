@@ -1,63 +1,36 @@
-import { useState } from 'react'
+import { useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Box,
-  Chip,
+  Button,
+  ButtonBase,
+  CircularProgress,
   IconButton,
+  ListItemIcon,
+  Menu,
   MenuItem,
-  Paper,
-  Select,
   Stack,
-  TablePagination,
   ToggleButton,
   ToggleButtonGroup,
   Tooltip,
   Typography,
 } from '@mui/material'
+import MoreVertIcon from '@mui/icons-material/MoreVert'
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
+import BlockIcon from '@mui/icons-material/Block'
 import RefreshIcon from '@mui/icons-material/Refresh'
 import type { Sale } from '../../models/sale'
-import type { SaleStatusFilter, ShiftSaleHistory } from '../../hooks/useShiftData'
+import type { SaleFilter, ShiftSaleHistory } from '../../hooks/useShiftData'
+import { useSessionUser } from '../../hooks/useSessionUser'
 import { formatMoney } from '../../utils/money'
-import { formatDate, formatTime } from '../../utils/date'
+import { formatTime } from '../../utils/date'
 import { infoToggleSelectedSx } from '../../constants/styleComponents'
 import { TruncatedText } from '../shared/TruncatedText'
 import { PaymentMethodIcon } from '../shared/PaymentMethodIcon'
-import { ShowActionIcon, VoidActionIcon } from '../shared/ActionIcon'
 import { SaleViewModal } from './SaleViewModal'
 import { VoidSaleModal } from './VoidSaleModal'
 
-/** Card colours derived from one accent token, so both themes paint the same. */
-const tone = (sale: Sale) => {
-  const accent = sale.status === 'VOIDED' ? 'var(--color-error-text)' : 'var(--color-success-text)'
-  return {
-    accent,
-    background: `color-mix(in srgb, ${accent} 9%, var(--color-surface))`,
-    border: `color-mix(in srgb, ${accent} 22%, transparent)`,
-    chipBackground: `color-mix(in srgb, ${accent} 18%, transparent)`,
-  }
-}
-
-/** Secondary columns go away as the list narrows instead of wrapping: first the status, then the date. */
-const WITH_DATE_QUERY = '@container sale-history-row (min-width: 480px)'
-const FULL_ROW_QUERY = '@container sale-history-row (min-width: 560px)'
-
-const rowGridSx = {
-  display: 'grid',
-  alignItems: 'center',
-  columnGap: '10px',
-  gridTemplateColumns: '28px minmax(0, 1fr) 92px 88px',
-  gridTemplateAreas: '"method products total actions"',
-  [WITH_DATE_QUERY]: {
-    gridTemplateColumns: '28px minmax(0, 1fr) 124px 92px 88px',
-    gridTemplateAreas: '"method products date total actions"',
-  },
-  [FULL_ROW_QUERY]: {
-    gridTemplateColumns: '28px minmax(0, 1fr) 136px 92px 72px 88px',
-    gridTemplateAreas: '"method products date total status actions"',
-  },
-}
-
-const statusButtonsSx = {
+const filterButtonsSx = {
   '& .MuiToggleButton-root': {
     borderRadius: 999,
     px: 1.25,
@@ -74,170 +47,134 @@ const statusButtonsSx = {
 
 const productsOf = (sale: Sale) => sale.items.map((item) => `${item.quantity} × ${item.product_name ?? `#${item.product_id}`}`).join(', ')
 
-const SaleHistoryRow = ({ sale, onView, onVoid }: { sale: Sale; onView: () => void; onVoid: () => void }) => {
+interface SaleHistoryRowProps {
+  sale: Sale
+  onView: () => void
+  onMenu: (event: MouseEvent<HTMLElement>) => void
+}
+
+/** One sale: method, number and products, who sold it and when, total and its menu. */
+const SaleHistoryRow = ({ sale, onView, onMenu }: SaleHistoryRowProps) => {
   const { t } = useTranslation()
-  const colors = tone(sale)
-  const statusLabel = sale.status === 'VOIDED' ? t('cashRegister.status.VOIDED') : t('cashRegister.status.VALID')
+  const voided = sale.status === 'VOIDED'
+  const seller = sale.user?.name ?? '—'
 
   return (
-    <Box sx={{ containerType: 'inline-size', containerName: 'sale-history-row' }}>
-      <Box
-        role="group"
-        aria-label={`#${sale.id} · ${formatMoney(sale.total_amount)} · ${statusLabel}`}
-        sx={{
-          ...rowGridSx,
-          px: '10px',
-          py: '6px',
-          borderRadius: '12px',
-          border: `1px solid ${colors.border}`,
-          borderLeft: `4px solid ${colors.accent}`,
-          backgroundColor: colors.background,
-        }}
+    <Box className="flex items-center gap-2 border-b border-line last:border-b-0" sx={{ py: '6px', opacity: voided ? 0.7 : 1 }}>
+      <ButtonBase
+        onClick={onView}
+        aria-label={t('cashRegister.history.viewSale', { id: sale.id })}
+        className="flex min-w-0 flex-1 items-center gap-2 rounded-lg text-left"
+        sx={{ justifyContent: 'flex-start', py: '2px', '&:hover': { backgroundColor: 'var(--color-raised)' } }}
       >
         <Tooltip title={sale.payment_method_name}>
           <Box
             aria-label={sale.payment_method_name}
             sx={{
-              gridArea: 'method',
-              width: 28,
-              height: 28,
+              width: 30,
+              height: 30,
+              flexShrink: 0,
               borderRadius: '8px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               border: '1px solid var(--color-line)',
-              backgroundColor: 'var(--color-surface)',
               color: 'var(--color-secondary)',
             }}
           >
             <PaymentMethodIcon code={sale.payment_method_code} fontSize="small" />
           </Box>
         </Tooltip>
-
-        <Typography component="div" fontWeight={600} sx={{ gridArea: 'products', minWidth: 0, fontSize: '0.875rem', color: 'var(--color-default)' }}>
-          <TruncatedText text={`#${sale.id} · ${productsOf(sale)}`} />
-        </Typography>
-
-        <Box
-          sx={{
-            display: 'none',
-            [WITH_DATE_QUERY]: { display: 'flex', justifyContent: 'space-between', gap: '6px' },
-            gridArea: 'date',
-            minWidth: 0,
-            color: 'var(--color-secondary)',
-            fontVariantNumeric: 'tabular-nums',
-          }}
-        >
-          <Typography variant="caption" noWrap>
-            {formatDate(sale.created_at)}
+        <Box className="min-w-0 flex-1">
+          <Typography
+            component="div"
+            fontWeight={700}
+            sx={{ fontSize: { xs: '0.95rem', sm: '0.875rem' }, color: 'var(--color-default)', textDecoration: voided ? 'line-through' : 'none' }}
+          >
+            <TruncatedText text={`#${sale.id} · ${productsOf(sale)}`} />
           </Typography>
-          <Typography variant="caption" noWrap fontWeight={600}>
-            {formatTime(sale.created_at)}
+          <Typography component="div" noWrap sx={{ fontSize: { xs: '0.825rem', sm: '0.75rem' }, color: 'var(--color-secondary)' }}>
+            {seller} · {formatTime(sale.created_at)}
+            {voided && (
+              <Box
+                component="span"
+                sx={{
+                  ml: 0.75,
+                  px: 0.75,
+                  borderRadius: 999,
+                  fontSize: 10,
+                  fontWeight: 700,
+                  color: 'var(--color-error-text)',
+                  backgroundColor: 'color-mix(in srgb, var(--color-error-text) 15%, transparent)',
+                }}
+              >
+                {t('cashRegister.history.voided')}
+              </Box>
+            )}
           </Typography>
         </Box>
-
         <Typography
           fontWeight={800}
           noWrap
-          sx={{ gridArea: 'total', fontSize: '0.875rem', textAlign: 'right', color: 'var(--color-default)', fontVariantNumeric: 'tabular-nums' }}
+          sx={{
+            fontSize: { xs: '0.95rem', sm: '0.875rem' },
+            color: 'var(--color-default)',
+            fontVariantNumeric: 'tabular-nums',
+            textDecoration: voided ? 'line-through' : 'none',
+          }}
         >
           {formatMoney(sale.total_amount)}
         </Typography>
-
-        <Box sx={{ display: 'none', [FULL_ROW_QUERY]: { display: 'flex', justifyContent: 'center' }, gridArea: 'status' }}>
-          <Chip
-            size="small"
-            label={statusLabel}
-            sx={{ height: 18, fontSize: 10, fontWeight: 700, borderRadius: 999, color: colors.accent, backgroundColor: colors.chipBackground }}
-          />
-        </Box>
-
-        <Box sx={{ gridArea: 'actions', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 0.5 }}>
-          <ShowActionIcon onClick={onView} tooltip={t('cashRegister.history.view')} />
-          {sale.status !== 'VOIDED' && <VoidActionIcon onClick={onVoid} tooltip={t('cashRegister.history.void')} />}
-        </Box>
-      </Box>
+      </ButtonBase>
+      <IconButton size="small" onClick={onMenu} aria-label={t('cashRegister.history.options', { id: sale.id })} aria-haspopup="menu">
+        <MoreVertIcon fontSize="small" />
+      </IconButton>
     </Box>
   )
 }
 
 interface SaleHistoryPanelProps {
   history: ShiftSaleHistory
-  /** `buttons` (Todos, Válido, Anulado) in the mobile shift panel; a select elsewhere. */
-  statusFilter?: 'select' | 'buttons'
 }
 
-/** "Últimas ventas" of the open shift: status filter, refresh, one-line rows and pagination. */
-export const SaleHistoryPanel = ({ history, statusFilter = 'select' }: SaleHistoryPanelProps) => {
+/** "Últimas ventas" of the open shift: Todas / Mías / Anuladas, scrolling and loading more at the end. */
+export const SaleHistoryPanel = ({ history }: SaleHistoryPanelProps) => {
   const { t } = useTranslation()
-  const { rows, pagination, loading, status, changeStatus, changePage, changeRowsPerPage, reload } = history
+  const session = useSessionUser()
+  const { rows, total, loading, loadingMore, hasMore, filter, changeFilter, loadMore, reload } = history
   const [viewing, setViewing] = useState<Sale | null>(null)
   const [voiding, setVoiding] = useState<Sale | null>(null)
+  const [menu, setMenu] = useState<{ anchor: HTMLElement; sale: Sale } | null>(null)
 
-  const statusControl =
-    statusFilter === 'buttons' ? (
-      <ToggleButtonGroup
-        exclusive
-        size="small"
-        value={status}
-        onChange={(_, value: SaleStatusFilter | null) => value && changeStatus(value)}
-        sx={statusButtonsSx}
-        aria-label={t('cashRegister.status.label')}
-      >
-        <ToggleButton value="ALL">{t('cashRegister.status.ALL')}</ToggleButton>
-        <ToggleButton value="VALID">{t('cashRegister.status.VALID')}</ToggleButton>
-        <ToggleButton value="VOIDED">{t('cashRegister.status.VOIDED')}</ToggleButton>
-      </ToggleButtonGroup>
-    ) : (
-      <Select
-        size="small"
-        value={status}
-        onChange={(event) => changeStatus(event.target.value as SaleStatusFilter)}
-        aria-label={t('cashRegister.status.label')}
-        sx={{ fontSize: '0.85rem', '& .MuiSelect-select': { py: 0.5 } }}
-      >
-        <MenuItem value="ALL">{t('cashRegister.status.ALL')}</MenuItem>
-        <MenuItem value="VALID">{t('cashRegister.status.VALID')}</MenuItem>
-        <MenuItem value="VOIDED">{t('cashRegister.status.VOIDED')}</MenuItem>
-      </Select>
-    )
+  const canVoid = (sale: Sale) => sale.status !== 'VOIDED' && (session.isAdmin || sale.user?.id === session.id)
 
   return (
-    <Paper
-      variant="outlined"
-      sx={{
-        borderRadius: 4,
-        borderColor: 'var(--color-line)',
-        overflow: 'hidden',
-        display: 'flex',
-        flexDirection: 'column',
-        flex: 1,
-        minHeight: 0,
-        background: 'var(--color-surface)',
-        color: 'var(--color-default)',
-        boxShadow: '0 10px 30px rgba(15, 23, 42, 0.06)',
-      }}
-    >
-      <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1} sx={{ px: 2, pt: 1, pb: 1 }}>
+    <Box className="flex min-h-0 flex-1 flex-col">
+      <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1} sx={{ pb: 0.5 }}>
         <Stack direction="row" alignItems="baseline" spacing={1} sx={{ minWidth: 0 }}>
-          <Typography fontWeight={800} noWrap>
+          <Typography component="h3" fontWeight={800} noWrap sx={{ fontSize: '0.95rem' }}>
             {t('cashRegister.history.title')}
           </Typography>
           <Typography variant="caption" noWrap sx={{ color: 'var(--color-secondary)' }}>
-            {t('cashRegister.history.count', { count: pagination.countRows })}
+            {t('cashRegister.history.count', { count: total })}
           </Typography>
         </Stack>
         <Stack direction="row" alignItems="center" spacing={0.5} sx={{ flexShrink: 0 }}>
-          {statusControl}
+          <ToggleButtonGroup
+            exclusive
+            size="small"
+            value={filter}
+            onChange={(_, value: SaleFilter | null) => value && changeFilter(value)}
+            sx={filterButtonsSx}
+            aria-label={t('cashRegister.history.filter')}
+          >
+            <ToggleButton value="ALL">{t('cashRegister.history.all')}</ToggleButton>
+            <ToggleButton value="MINE">{t('cashRegister.history.mine')}</ToggleButton>
+            <ToggleButton value="VOIDED">{t('cashRegister.history.voidedFilter')}</ToggleButton>
+          </ToggleButtonGroup>
           <Tooltip title={t('cashRegister.history.refresh')}>
             <span>
-              <IconButton
-                size="small"
-                onClick={reload}
-                disabled={loading}
-                sx={{ color: 'var(--color-default)' }}
-                aria-label={t('cashRegister.history.refresh')}
-              >
+              <IconButton size="small" onClick={reload} disabled={loading} aria-label={t('cashRegister.history.refresh')}>
                 <RefreshIcon fontSize="small" />
               </IconButton>
             </span>
@@ -245,7 +182,7 @@ export const SaleHistoryPanel = ({ history, statusFilter = 'select' }: SaleHisto
         </Stack>
       </Stack>
 
-      <Box sx={{ px: 2, pb: 1.5, flex: 1, minHeight: 0, overflowY: 'auto' }} className="custom-scrollbar">
+      <Box className="custom-scrollbar min-h-0 flex-1 overflow-y-auto">
         {loading ? (
           <Typography align="center" sx={{ mt: 6, color: 'var(--color-secondary)' }}>
             {t('cashRegister.loading')}
@@ -255,31 +192,57 @@ export const SaleHistoryPanel = ({ history, statusFilter = 'select' }: SaleHisto
             {t('cashRegister.history.empty')}
           </Typography>
         ) : (
-          <Stack spacing={0.75}>
+          <>
             {rows.map((sale) => (
-              <SaleHistoryRow key={sale.id} sale={sale} onView={() => setViewing(sale)} onVoid={() => setVoiding(sale)} />
+              <SaleHistoryRow
+                key={sale.id}
+                sale={sale}
+                onView={() => setViewing(sale)}
+                onMenu={(event) => setMenu({ anchor: event.currentTarget, sale })}
+              />
             ))}
-          </Stack>
+            {hasMore && (
+              <Box className="flex justify-center py-2">
+                <Button size="small" onClick={() => void loadMore()} disabled={loadingMore} sx={{ textTransform: 'none', fontWeight: 700 }}>
+                  {loadingMore && <CircularProgress size={14} color="inherit" sx={{ mr: 1 }} />}
+                  {t('cashRegister.history.more')}
+                </Button>
+              </Box>
+            )}
+          </>
         )}
       </Box>
 
-      <Box sx={{ borderTop: '1px solid var(--color-line)' }}>
-        <TablePagination
-          component="div"
-          count={pagination.countRows}
-          page={pagination.page}
-          rowsPerPage={pagination.rowsPerPage}
-          onPageChange={(_, page) => changePage(page)}
-          onRowsPerPageChange={(event) => changeRowsPerPage(parseInt(event.target.value, 10))}
-          rowsPerPageOptions={[5, 10, 25]}
-          labelRowsPerPage={t('cashRegister.history.rows')}
-          labelDisplayedRows={({ from, to, count }) => `${from}–${to} ${t('cashRegister.history.of')} ${count}`}
-          sx={{ '& .MuiToolbar-root': { px: 2 } }}
-        />
-      </Box>
+      <Menu anchorEl={menu?.anchor} open={Boolean(menu)} onClose={() => setMenu(null)}>
+        <MenuItem
+          onClick={() => {
+            setViewing(menu?.sale ?? null)
+            setMenu(null)
+          }}
+        >
+          <ListItemIcon>
+            <VisibilityOutlinedIcon fontSize="small" />
+          </ListItemIcon>
+          {t('cashRegister.history.view')}
+        </MenuItem>
+        {menu && canVoid(menu.sale) && (
+          <MenuItem
+            onClick={() => {
+              setVoiding(menu.sale)
+              setMenu(null)
+            }}
+            sx={{ color: 'var(--color-error-text)' }}
+          >
+            <ListItemIcon sx={{ color: 'inherit' }}>
+              <BlockIcon fontSize="small" />
+            </ListItemIcon>
+            {t('cashRegister.history.void')}
+          </MenuItem>
+        )}
+      </Menu>
 
       {viewing && <SaleViewModal sale={viewing} onClose={() => setViewing(null)} />}
       {voiding && <VoidSaleModal sale={voiding} onClose={() => setVoiding(null)} />}
-    </Paper>
+    </Box>
   )
 }

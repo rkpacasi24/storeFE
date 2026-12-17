@@ -1,53 +1,55 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'react-toastify'
-import { Box, Button, Chip, CircularProgress, Tooltip, Typography } from '@mui/material'
+import { Box, Button, Chip, CircularProgress, Typography } from '@mui/material'
 import type { Shift } from '../../models/shift'
 import { useShiftStore } from '../../store/shift'
 import { shiftService } from '../../services/shift.service'
 import { useShiftExpenses, usePendingRefunds, type ShiftSaleHistory } from '../../hooks/useShiftData'
-import { formatMoney } from '../../utils/money'
-import { formatDateTime, formatTime } from '../../utils/date'
-import {
-  outlinedActionBtnSmSx,
-  outlinedActionBtnSx,
-  outlinedToneBtnSx,
-  shiftInfoCardSx,
-  shiftInfoLabelSx,
-  shiftInfoValueSx,
-} from '../../constants/styleComponents'
-import { PaymentMethodIcon } from '../shared/PaymentMethodIcon'
+import { useSessionUser } from '../../hooks/useSessionUser'
+import { formatMoney, fromCents, toCents } from '../../utils/money'
+import { formatTime, todayDay } from '../../utils/date'
+import { outlinedActionBtnSmSx, outlinedToneBtnSx } from '../../constants/styleComponents'
 import { usePaymentMethodName } from './usePaymentMethodName'
 import { SaleHistoryPanel } from './SaleHistoryPanel'
 import { CloseCashModal } from './CloseCashModal'
 import { RegisterExpenseModal } from './RegisterExpenseModal'
 
 const closeShiftButtonSx = outlinedToneBtnSx('error', outlinedActionBtnSmSx)
-const registerExpenseButtonSx = outlinedToneBtnSx('brand', {
-  ...outlinedActionBtnSx,
-  borderRadius: '10px',
-  fontSize: '0.78rem',
-  minHeight: 30,
-  py: '4px',
-  px: '10px',
-  alignSelf: 'flex-start',
-})
-const compactRegisterExpenseButtonSx = { ...registerExpenseButtonSx, px: '6px', fontSize: '0.72rem', alignSelf: 'stretch' }
+
+const Stat = ({ label, value, detail, className = '' }: { label: string; value: string; detail: ReactNode; className?: string }) => (
+  <Box className={`min-w-0 px-3 py-2 ${className}`}>
+    <Typography
+      component="span"
+      noWrap
+      sx={{ display: 'block', fontSize: { xs: '0.85rem', sm: '0.75rem' }, fontWeight: 700, color: 'var(--color-secondary)' }}
+    >
+      {label}
+    </Typography>
+    <Typography
+      noWrap
+      sx={{ fontSize: { xs: '1.5rem', sm: '1.3rem' }, fontWeight: 800, color: 'var(--color-default)', fontVariantNumeric: 'tabular-nums' }}
+    >
+      {value}
+    </Typography>
+    <Typography component="div" sx={{ fontSize: { xs: '0.85rem', sm: '0.75rem' }, color: 'var(--color-secondary)', lineHeight: 1.3 }}>
+      {detail}
+    </Typography>
+  </Box>
+)
 
 interface ShiftPanelContentProps {
   shift: Shift
   history: ShiftSaleHistory
-  /** Mobile panel: start time, user and status under the title. */
-  showDetails?: boolean
-  /** Phone width: equal cards and the initial balance as icons. */
+  /** Phone width: "Dinero en caja" takes a whole row and "Cerrar caja" goes to the bottom. */
   compact?: boolean
-  statusFilter?: 'select' | 'buttons'
 }
 
-/** The shift side of the sale screen: header, info cards and the sales of the shift. */
-export const ShiftPanelContent = ({ shift, history, showDetails = false, compact = false, statusFilter }: ShiftPanelContentProps) => {
+/** The store's shift: who opened it and when, money and today's sales, expenses and the sales list. */
+export const ShiftPanelContent = ({ shift, history, compact = false }: ShiftPanelContentProps) => {
   const { t } = useTranslation()
   const methodName = usePaymentMethodName()
+  const session = useSessionUser()
   const setShift = useShiftStore((state) => state.setShift)
   const { expenses, total: expensesTotal, loading: loadingExpenses } = useShiftExpenses(shift.id)
   const pendingRefunds = usePendingRefunds()
@@ -55,11 +57,20 @@ export const ShiftPanelContent = ({ shift, history, showDetails = false, compact
   const [loadingClose, setLoadingClose] = useState(false)
   const [expenseModal, setExpenseModal] = useState(false)
 
+  const today = todayDay()
+  const todayExpenses = fromCents(
+    expenses
+      .filter((expense) => new Date(expense.created_at).toLocaleDateString('en-CA') === today)
+      .reduce((acc, expense) => acc + toCents(expense.amount), 0)
+  )
+  const sales = shift.today?.sales ?? { count: 0, total: 0 }
+  const mySales = shift.today?.my_sales ?? { count: 0, total: 0 }
+
   /** The close modal works on fresh totals: the shift is read again before it opens. */
   const openCloseCash = async () => {
     setLoadingClose(true)
     try {
-      const active = await shiftService.active()
+      const { shift: active } = await shiftService.active()
       if (!active) {
         toast.error(t('cashRegister.close.stale'))
         setShift(null)
@@ -74,92 +85,85 @@ export const ShiftPanelContent = ({ shift, history, showDetails = false, compact
     }
   }
 
+  const closeButton = session.isAdmin && (
+    <Button
+      variant="outlined"
+      onClick={openCloseCash}
+      disabled={loadingClose}
+      sx={{ ...closeShiftButtonSx, ...(compact ? { width: '100%', minHeight: 44 } : { ml: 'auto' }) }}
+    >
+      {loadingClose && <CircularProgress size={14} color="inherit" sx={{ mr: 1 }} />}
+      {t('cashRegister.shift.close')}
+    </Button>
+  )
+
   return (
     <>
-      <Box className="flex shrink-0 flex-col gap-2">
-        <Box className="flex flex-wrap items-center justify-between gap-2">
-          <Typography component="h2" noWrap sx={{ fontWeight: 800, fontSize: { xs: '1.1rem', lg: '1.15rem', xl: '22px' }, minWidth: 0 }}>
-            {t('cashRegister.shift.title')}
-          </Typography>
-          <Button variant="outlined" onClick={openCloseCash} disabled={loadingClose} sx={{ ...closeShiftButtonSx, ml: 'auto' }}>
-            {loadingClose && <CircularProgress size={14} color="inherit" sx={{ mr: 1 }} />}
-            {t('cashRegister.shift.close')}
-          </Button>
-        </Box>
+      <Box className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1">
+        <Typography component="h2" sx={{ fontWeight: 800, fontSize: '1.15rem' }}>
+          {t('cashRegister.shift.title')}
+        </Typography>
+        <Chip
+          size="small"
+          label={t('cashRegister.shift.open')}
+          sx={{ height: 20, fontSize: 11, fontWeight: 700, color: 'var(--color-success-text)', backgroundColor: 'var(--color-success-bg)' }}
+        />
+        <Typography variant="body2" noWrap sx={{ color: 'var(--color-secondary)', minWidth: 0 }}>
+          {t('cashRegister.shift.since', { time: formatTime(shift.start_datetime), name: shift.user?.name ?? '—' })}
+        </Typography>
+        {!compact && closeButton}
+      </Box>
 
-        {showDetails && (
-          <Box className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <Typography variant="body2" sx={{ color: 'var(--color-secondary)' }}>
-              {t('cashRegister.shift.start')}{' '}
-              <Box component="span" sx={{ fontWeight: 700, color: 'var(--color-default)' }}>
-                {formatDateTime(shift.start_datetime)}
-              </Box>
-            </Typography>
-            <Chip
-              size="small"
-              label={t('cashRegister.shift.open')}
-              sx={{ height: 20, fontSize: 11, fontWeight: 700, color: 'var(--color-success-text)', backgroundColor: 'var(--color-success-bg)' }}
-            />
+      <Box
+        className={`grid shrink-0 overflow-hidden rounded-2xl border border-line ${compact ? 'grid-cols-2' : 'grid-cols-3'}`}
+        sx={{ '& > * + *': { borderLeft: '1px solid var(--color-line)' } }}
+      >
+        <Stat
+          className={compact ? 'col-span-2 !border-l-0' : ''}
+          label={t('cashRegister.shift.money')}
+          value={formatMoney(shift.totals?.expected ?? 0)}
+          detail={(shift.totals?.by_method ?? [])
+            .map((method) => `${methodName(method.payment_method_code)} ${formatMoney(method.expected)}`)
+            .join(' · ')}
+        />
+        <Stat
+          className={compact ? '!border-l-0 border-t border-line' : ''}
+          label={t('cashRegister.shift.todaySales')}
+          value={formatMoney(sales.total)}
+          detail={t('cashRegister.shift.salesCount', { count: sales.count })}
+        />
+        <Stat
+          className={compact ? 'border-t border-line' : ''}
+          label={t('cashRegister.shift.mySales')}
+          value={formatMoney(mySales.total)}
+          detail={t('cashRegister.shift.salesCount', { count: mySales.count })}
+        />
+      </Box>
+
+      <Box className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1">
+        <Typography variant="body2" sx={{ color: 'var(--color-secondary)' }}>
+          {t('cashRegister.shift.todayExpenses')}{' '}
+          <Box component="span" sx={{ fontWeight: 700, color: 'var(--color-default)' }}>
+            {formatMoney(todayExpenses)}
           </Box>
+        </Typography>
+        <Button
+          size="small"
+          onClick={() => setExpenseModal(true)}
+          sx={{ textTransform: 'none', fontWeight: 700, color: 'var(--color-brand)', minWidth: 0, px: 1 }}
+        >
+          {t('cashRegister.shift.registerExpense')}
+        </Button>
+        {pendingRefunds.length > 0 && (
+          <Typography variant="caption" sx={{ color: 'var(--color-warning-text)', fontWeight: 700 }}>
+            {t('cashRegister.shift.pendingRefunds', { count: pendingRefunds.length })}
+          </Typography>
         )}
       </Box>
 
-      <Box className={`grid shrink-0 ${compact ? 'grid-cols-3 gap-[6px]' : 'grid-cols-[0.85fr_1.15fr_1.2fr] gap-[10px]'}`}>
-        <Box sx={shiftInfoCardSx}>
-          <Typography component="span" sx={shiftInfoLabelSx}>
-            {t('cashRegister.shift.startDate')}
-          </Typography>
-          <Typography sx={shiftInfoValueSx}>{compact ? formatTime(shift.start_datetime) : formatDateTime(shift.start_datetime)}</Typography>
-        </Box>
+      <SaleHistoryPanel history={history} />
 
-        <Box sx={shiftInfoCardSx}>
-          <Typography component="span" sx={shiftInfoLabelSx}>
-            {t('cashRegister.shift.initialBalance')}
-          </Typography>
-          {shift.initial_balance.map((item) =>
-            compact ? (
-              <Tooltip key={item.payment_method_code} title={`${methodName(item.payment_method_code)}: ${formatMoney(item.amount)}`}>
-                <Box className="flex items-center justify-between gap-1" sx={{ color: 'var(--color-secondary)' }}>
-                  <PaymentMethodIcon code={item.payment_method_code} sx={{ fontSize: 16 }} />
-                  <Typography noWrap sx={{ ...shiftInfoValueSx, fontSize: '0.78rem' }}>
-                    {formatMoney(item.amount)}
-                  </Typography>
-                </Box>
-              </Tooltip>
-            ) : (
-              <Box key={item.payment_method_code} className="flex items-center justify-between gap-2">
-                <Typography noWrap sx={{ color: 'var(--color-secondary)', fontSize: '0.8rem' }}>
-                  {methodName(item.payment_method_code)}
-                </Typography>
-                <Typography noWrap sx={shiftInfoValueSx}>
-                  {formatMoney(item.amount)}
-                </Typography>
-              </Box>
-            )
-          )}
-        </Box>
-
-        <Box sx={shiftInfoCardSx}>
-          <Typography component="span" sx={shiftInfoLabelSx}>
-            {t('cashRegister.shift.expenses')}
-          </Typography>
-          <Typography noWrap sx={shiftInfoValueSx}>
-            {formatMoney(expensesTotal)}
-          </Typography>
-          <Button variant="outlined" onClick={() => setExpenseModal(true)} sx={compact ? compactRegisterExpenseButtonSx : registerExpenseButtonSx}>
-            {t('cashRegister.shift.registerExpense')}
-          </Button>
-          {pendingRefunds.length > 0 && (
-            <Typography variant="caption" sx={{ color: 'var(--color-warning-text)', fontWeight: 700 }}>
-              {t('cashRegister.shift.pendingRefunds', { count: pendingRefunds.length })}
-            </Typography>
-          )}
-        </Box>
-      </Box>
-
-      <Box className="flex min-h-0 flex-1 flex-col">
-        <SaleHistoryPanel history={history} statusFilter={statusFilter} />
-      </Box>
+      {compact && closeButton && <Box className="shrink-0 border-t border-line pt-3">{closeButton}</Box>}
 
       {closing && <CloseCashModal shift={closing} onClose={() => setClosing(null)} />}
       {expenseModal && (

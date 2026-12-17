@@ -1,17 +1,16 @@
 import { useTranslation } from 'react-i18next'
-import { Box, ButtonBase, Drawer, IconButton, Typography, useMediaQuery } from '@mui/material'
+import { Box, ButtonBase, Chip, Drawer, IconButton, Typography, useMediaQuery } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
-import PointOfSaleOutlinedIcon from '@mui/icons-material/PointOfSaleOutlined'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import type { Shift } from '../../models/shift'
 import type { ShiftSaleHistory } from '../../hooks/useShiftData'
-import { formatTime } from '../../utils/date'
+import { formatMoney } from '../../utils/money'
 import { drawerBackdropSx, drawerPaperSx, drawerStickyHeaderSx } from '../../constants/styleComponents'
 import { ShiftPanelContent } from './ShiftPanelContent'
 import { SHORT_QUERY } from './saleScreenQueries'
 
-/** Opens the shift panel on narrow screens; shows when the shift started and how many sales it has. */
-export const ShiftDrawerButton = ({ startDatetime, salesCount, onClick }: { startDatetime: string; salesCount: number; onClick: () => void }) => {
+/** The shift as a bar above the sale on narrow screens: money in the drawer and today's sales; opens the detail. */
+export const ShiftDrawerButton = ({ shift, onClick }: { shift: Shift; onClick: () => void }) => {
   const { t } = useTranslation()
   return (
     <ButtonBase
@@ -20,13 +19,17 @@ export const ShiftDrawerButton = ({ startDatetime, salesCount, onClick }: { star
       className="flex w-full shrink-0 items-center gap-3 rounded-2xl border border-line bg-surface px-3 py-2 text-left"
       sx={{ justifyContent: 'flex-start', '&:hover': { backgroundColor: 'var(--color-raised)' } }}
     >
-      <PointOfSaleOutlinedIcon sx={{ color: 'var(--color-brand)' }} />
+      <Chip
+        size="small"
+        label={t('cashRegister.shift.open')}
+        sx={{ height: 20, fontSize: 11, fontWeight: 700, color: 'var(--color-success-text)', backgroundColor: 'var(--color-success-bg)' }}
+      />
       <Box className="min-w-0 flex-1">
-        <Typography fontWeight={800} noWrap sx={{ fontSize: '0.9rem', color: 'var(--color-default)' }}>
-          {t('cashRegister.drawer.button')}
+        <Typography fontWeight={800} noWrap sx={{ fontSize: { xs: '1.05rem', sm: '0.95rem' }, color: 'var(--color-default)' }}>
+          {t('cashRegister.drawer.money', { amount: formatMoney(shift.totals?.expected ?? 0) })}
         </Typography>
-        <Typography variant="caption" noWrap component="p" sx={{ color: 'var(--color-secondary)' }}>
-          {t('cashRegister.drawer.detail', { time: formatTime(startDatetime), count: salesCount })}
+        <Typography noWrap component="p" sx={{ fontSize: { xs: '0.875rem', sm: '0.8rem' }, color: 'var(--color-secondary)' }}>
+          {t('cashRegister.drawer.today', { amount: formatMoney(shift.today?.sales.total ?? 0) })}
         </Typography>
       </Box>
       <ChevronRightIcon sx={{ color: 'var(--color-secondary)' }} />
@@ -71,7 +74,7 @@ export const ShiftDrawer = ({ open, onClose, shift, history, compact = false }: 
         </Box>
         <Box className={isShort ? 'min-h-0 flex-1 overflow-y-auto p-3' : 'flex min-h-0 flex-1 flex-col gap-3 p-3'}>
           <Box className={isShort ? 'flex flex-col gap-3' : 'contents'}>
-            <ShiftPanelContent shift={shift} history={history} showDetails compact={compact} statusFilter="buttons" />
+            <ShiftPanelContent shift={shift} history={history} compact={compact} />
           </Box>
         </Box>
       </Box>

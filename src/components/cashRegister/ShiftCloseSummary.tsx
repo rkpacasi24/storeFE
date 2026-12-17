@@ -5,6 +5,7 @@ import { formatMoney } from '../../utils/money'
 import { formatDateTime } from '../../utils/date'
 import { brandFilledBtnSx } from '../../constants/styleComponents'
 import { usePaymentMethodName } from './usePaymentMethodName'
+import { useShiftStore } from '../../store/shift'
 
 const SummaryRow = ({ label, value, highlight = false }: { label: string; value?: string; highlight?: boolean }) => (
   <Stack
@@ -26,6 +27,11 @@ const SummaryRow = ({ label, value, highlight = false }: { label: string; value?
 export const ShiftCloseSummary = ({ shift, onDone }: { shift: Shift; onDone: () => void }) => {
   const { t } = useTranslation()
   const methodName = usePaymentMethodName()
+  const paymentMethods = useShiftStore((state) => state.paymentMethods)
+  // Old shifts list methods no longer in use (CARD) at 0: they are left out.
+  const initialBalance = shift.initial_balance.filter(
+    (item) => item.amount !== 0 || paymentMethods.some((method) => method.code === item.payment_method_code)
+  )
 
   return (
     <div className="flex w-full justify-center p-3 sm:p-6">
@@ -37,7 +43,7 @@ export const ShiftCloseSummary = ({ shift, onDone }: { shift: Shift; onDone: () 
 
           <SummaryRow label={t('cashRegister.summary.start')} value={formatDateTime(shift.start_datetime)} />
           <SummaryRow label={t('cashRegister.summary.end')} value={formatDateTime(shift.end_datetime)} />
-          {shift.initial_balance.map((item) => (
+          {initialBalance.map((item) => (
             <SummaryRow
               key={item.payment_method_code}
               label={t('cashRegister.summary.initialIn', { method: methodName(item.payment_method_code) })}

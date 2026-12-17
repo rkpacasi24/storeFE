@@ -14,6 +14,8 @@ import { ShiftCloseSummary } from '../components/cashRegister/ShiftCloseSummary'
 import { PHONE_QUERY, SHORT_QUERY, TWO_COLUMNS_QUERY } from '../components/cashRegister/saleScreenQueries'
 import { secondaryOutlinedBtnSx } from '../constants/styleComponents'
 
+const SYNC_INTERVAL_MS = 30_000
+
 const columnClass = 'flex min-h-0 flex-col gap-3 rounded-3xl border border-line bg-surface p-3 shadow-lg dark:shadow-black/20'
 
 /**
@@ -23,8 +25,8 @@ const columnClass = 'flex min-h-0 flex-col gap-3 rounded-3xl border border-line 
  */
 export const CashRegisterPage = () => {
   const { t } = useTranslation()
-  const [shift, loading, loadError, load, lastClosedShift, setLastClosedShift] = useShiftStore(
-    useShallow((state) => [state.shift, state.loading, state.loadError, state.load, state.lastClosedShift, state.setLastClosedShift])
+  const [shift, loading, loadError, load, sync, lastClosedShift, setLastClosedShift] = useShiftStore(
+    useShallow((state) => [state.shift, state.loading, state.loadError, state.load, state.sync, state.lastClosedShift, state.setLastClosedShift])
   )
   const cart = useCart()
   const history = useShiftSaleHistory(shift?.id ?? null)
@@ -38,6 +40,22 @@ export const CashRegisterPage = () => {
     void load()
   }, [load])
 
+  // The register is shared: what the others sell or spend shows up without reloading.
+  const { refreshTop } = history
+  useEffect(() => {
+    const tick = () => {
+      if (document.visibilityState !== 'visible') return
+      void sync()
+      void refreshTop()
+    }
+    const timer = setInterval(tick, SYNC_INTERVAL_MS)
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', tick)
+    }
+  }, [sync, refreshTop])
+
   // The panel only exists in one column: closing it when the layout widens keeps it
   // from reopening on its own when the screen narrows again.
   const [wasTwoColumns, setWasTwoColumns] = useState(isTwoColumns)
@@ -47,7 +65,16 @@ export const CashRegisterPage = () => {
   }
 
   if (lastClosedShift) {
-    return <ShiftCloseSummary shift={lastClosedShift} onDone={() => setLastClosedShift(null)} />
+    return (
+      <ShiftCloseSummary
+        shift={lastClosedShift}
+        onDone={() => {
+          setLastClosedShift(null)
+          // Reads the count just made, to propose it when the next shift opens.
+          void load()
+        }}
+      />
+    )
   }
 
   if (loading) {
@@ -83,7 +110,7 @@ export const CashRegisterPage = () => {
   if (!isTwoColumns) {
     return (
       <div className={`flex w-full flex-col gap-2 bg-canvas p-2 transition-colors sm:p-3 ${fitHeight}`}>
-        <ShiftDrawerButton startDatetime={shift.start_datetime} salesCount={history.pagination.countRows} onClick={() => setIsDrawerOpen(true)} />
+        <ShiftDrawerButton shift={shift} onClick={() => setIsDrawerOpen(true)} />
         <div className={`flex flex-col ${isShort ? '' : 'min-h-0 flex-1'}`}>{saleColumn}</div>
         <ShiftDrawer open={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} shift={shift} history={history} compact={isPhone} />
       </div>

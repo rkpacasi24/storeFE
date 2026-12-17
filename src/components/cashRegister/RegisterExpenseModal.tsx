@@ -18,6 +18,7 @@ import { CurrencyInput } from '../shared/form/CurrencyInput'
 import { PaymentMethodIcon } from '../shared/PaymentMethodIcon'
 import { DeleteActionIcon } from '../shared/ActionIcon'
 import { TruncatedText } from '../shared/TruncatedText'
+import { useSessionUser } from '../../hooks/useSessionUser'
 import { usePaymentMethodName } from './usePaymentMethodName'
 
 type Mode = 'common' | 'refund'
@@ -47,6 +48,7 @@ export const RegisterExpenseModal = ({
 }: RegisterExpenseModalProps) => {
   const { t } = useTranslation()
   const methodName = usePaymentMethodName()
+  const session = useSessionUser()
   const [paymentMethods, refresh] = useShiftStore(useShallow((state) => [state.paymentMethods, state.refresh]))
   const [mode, setMode] = useState<Mode>(initialRefundSale ? 'refund' : 'common')
   const [refundSaleId, setRefundSaleId] = useState<number | ''>(initialRefundSale?.id ?? '')
@@ -298,6 +300,7 @@ export const RegisterExpenseModal = ({
                       <TruncatedText text={expense.description} />
                     </Typography>
                     <Typography variant="caption" sx={{ color: 'var(--color-secondary)' }}>
+                      {expense.user && `${expense.user.name} · `}
                       {formatTime(expense.created_at)} · {methodName(expense.payment_method_code)}
                       {expense.is_refund && ` · ${t('cashRegister.expense.refundTag')}`}
                     </Typography>
@@ -305,7 +308,9 @@ export const RegisterExpenseModal = ({
                   <Typography fontWeight={800} noWrap sx={{ fontSize: '0.875rem' }}>
                     −{formatMoney(expense.amount)}
                   </Typography>
-                  <DeleteActionIcon onClick={() => setToDelete(expense)} tooltip={t('cashRegister.expense.delete')} />
+                  {(session.isAdmin || expense.user?.id === session.id) && (
+                    <DeleteActionIcon onClick={() => setToDelete(expense)} tooltip={t('cashRegister.expense.delete')} />
+                  )}
                 </Box>
               )
             })}

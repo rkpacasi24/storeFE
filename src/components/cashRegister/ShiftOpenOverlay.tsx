@@ -3,20 +3,35 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { toast } from 'react-toastify'
 import { useShallow } from 'zustand/shallow'
-import { Box, Button, CircularProgress, Divider, Paper, Stack, Typography } from '@mui/material'
+import { Alert, Box, Button, CircularProgress, Divider, Paper, Stack, Typography } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import LockOpenIcon from '@mui/icons-material/LockOpen'
 import { useShiftStore } from '../../store/shift'
 import { shiftService } from '../../services/shift.service'
 import { ROUTES } from '../../constants/routes'
 import { CurrencyInput } from '../shared/form/CurrencyInput'
+import { formatMoney, fromCents, toCents } from '../../utils/money'
 
-/** Full-screen "open the till" panel, shown while the user has no open shift. */
+/**
+ * Full-screen "open the till" panel, shown while the store has no open shift. Any
+ * user opens it; the cash counted at the last close comes already filled in.
+ */
 export const ShiftOpenOverlay = () => {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const [paymentMethods, setShift] = useShiftStore(useShallow((state) => [state.paymentMethods, state.setShift]))
-  const [amounts, setAmounts] = useState<Record<string, number | undefined>>({})
+  const [paymentMethods, setShift, lastCloseBalance, closedMeanwhile] = useShiftStore(
+    useShallow((state) => [state.paymentMethods, state.setShift, state.lastCloseBalance, state.closedMeanwhile])
+  )
+  const previous = Object.fromEntries((lastCloseBalance ?? []).map((item) => [item.payment_method_code, item.amount]))
+  const [amounts, setAmounts] = useState<Record<string, number | undefined>>(() =>
+    Object.fromEntries(paymentMethods.map((method) => [method.code, previous[method.code] ?? 0]))
+  )
+  // Only against a real previous close: the first shift has nothing to compare with.
+  const differences = lastCloseBalance
+    ? paymentMethods
+        .map((method) => ({ method, amount: fromCents(toCents(amounts[method.code] ?? 0) - toCents(previous[method.code] ?? 0)) }))
+        .filter((item) => item.amount !== 0)
+    : []
   const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (event: FormEvent) => {
@@ -61,16 +76,33 @@ export const ShiftOpenOverlay = () => {
         <Box sx={{ p: { xs: 2.5, sm: 4 } }}>
           <form onSubmit={handleSubmit} noValidate>
             <Box className="flex flex-col gap-4" sx={{ p: { xs: 0, sm: 2 }, mb: 2 }}>
+              {closedMeanwhile && <Alert severity="warning">{t('cashRegister.open.closedMeanwhile')}</Alert>}
               {paymentMethods.map((method) => (
                 <CurrencyInput
                   key={method.code}
                   label={t('cashRegister.open.initialFor', { method: method.name })}
                   value={amounts[method.code]}
                   onChange={(value) => setAmounts((prev) => ({ ...prev, [method.code]: value }))}
-                  helperText={t('cashRegister.open.initialHelp', { method: method.name })}
+                  helperText={
+                    lastCloseBalance && method.code in previous
+                      ? t('cashRegister.open.lastClose', { amount: formatMoney(previous[method.code]) })
+                      : undefined
+                  }
                   disabled={loading}
                 />
               ))}
+              {differences.length > 0 && (
+                <Alert severity="info">
+                  {differences.map(({ method, amount }) => (
+                    <div key={method.code}>
+                      {t(amount > 0 ? 'cashRegister.open.diffMore' : 'cashRegister.open.diffLess', {
+                        method: method.name,
+                        amount: formatMoney(Math.abs(amount)),
+                      })}
+                    </div>
+                  ))}
+                </Alert>
+              )}
             </Box>
 
             <Stack direction="row" spacing={2}>

@@ -39,17 +39,40 @@ export interface Reconciliation {
   adjustment_reason: string | null
 }
 
+export interface SalesSummary {
+  count: number
+  total: number
+}
+
+/** Valid sales of today: the whole store and the session user. */
+export interface TodaySales {
+  sales: SalesSummary
+  my_sales: SalesSummary
+}
+
+export interface UserRef {
+  id: number
+  name: string
+}
+
 export interface Shift {
   id: number
   status: ShiftStatus
   start_datetime: string
   end_datetime: string | null
   initial_balance: BalanceItem[]
+  /** Cash counted at the last close when this shift opened; null without a previous close. */
+  previous_balance: BalanceItem[] | null
+  /** initial_balance minus previous_balance, per method. */
+  opening_difference: { by_method: BalanceItem[]; total: number } | null
   total_discrepancy: number
   has_discrepancy: boolean
   closing_notes: string | null
-  user?: { id: number; name: string }
+  /** Who opened it. */
+  user?: UserRef
+  closed_by?: UserRef | null
   totals?: ShiftTotals
+  today?: TodaySales
   reconciliations?: Reconciliation[]
 }
 
@@ -62,6 +85,7 @@ export interface ShiftExpense {
   is_refund: boolean
   sale_void_id: number | null
   sale_id: number | null
+  user: UserRef | null
   created_at: string
 }
 

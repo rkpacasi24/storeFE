@@ -100,11 +100,9 @@ export const PurchaseViewModal = ({ purchaseId, onClose, onChanged }: PurchaseVi
             <Field
               label={t('purchases.paidWith.label')}
               value={
-                purchase.paid_from_register
-                  ? purchase.status === 'VOIDED' && !purchase.register_expense
-                    ? t('purchases.paidWith.registerReturned')
-                    : t('purchases.paidWith.register')
-                  : t('purchases.paidWith.outside')
+                purchase.paid_with !== 'OUTSIDE' && purchase.status === 'VOIDED' && !purchase.register_expense
+                  ? t('purchases.paidWith.returned', { method: t(`purchases.paidWith.${purchase.paid_with}`) })
+                  : t(`purchases.paidWith.${purchase.paid_with}`)
               }
             />
             <Field

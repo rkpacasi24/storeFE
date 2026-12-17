@@ -1,5 +1,8 @@
 export type PurchaseStatus = 'VALID' | 'VOIDED'
 
+/** Cash from the drawer, the store's QR account, or money from outside the register. */
+export type PurchasePaidWith = 'CASH' | 'QR' | 'OUTSIDE'
+
 interface PersonRef {
   id: number
   name: string
@@ -21,8 +24,8 @@ export interface Purchase {
   supplier: { id: number; name: string; phone: string | null } | null
   note: string | null
   total_amount: number
-  /** Paid with cash from the store's register: it made an expense of that shift. */
-  paid_from_register: boolean
+  /** OUTSIDE, or the register method it was paid with (it made an expense of that shift). */
+  paid_with: PurchasePaidWith
   /** Only in the detail: the register expense, gone if the purchase was voided while its shift was open. */
   register_expense?: { id: number; shift_id: number } | null
   status: PurchaseStatus
@@ -40,7 +43,7 @@ export interface CreatePurchaseRequest {
   supplier_id: number
   purchase_date: string
   note: string | null
-  paid_from_register: boolean
+  paid_with: PurchasePaidWith
   items: { product_id: number; quantity: number; total: number; expiry_date: string | null }[]
 }
 

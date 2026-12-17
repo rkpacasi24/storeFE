@@ -657,10 +657,11 @@
     },
     "paidWith": {
       "label": "¿Con qué pagaste?",
-      "register": "Efectivo de la caja",
-      "outside": "Fuera de la caja",
+      "CASH": "Efectivo de la caja",
+      "QR": "QR de la caja",
+      "OUTSIDE": "Fuera de la caja",
       "openRegister": "Abre la caja para pagar con su dinero.",
-      "registerReturned": "Efectivo de la caja (devuelto al anular)"
+      "returned": "{{method}} (devuelto al anular)"
     }
   },
   "reports": {

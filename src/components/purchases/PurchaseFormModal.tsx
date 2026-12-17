@@ -20,7 +20,7 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
 import EventIcon from '@mui/icons-material/Event'
 import type { Product } from '../../models/product'
 import type { Supplier } from '../../models/supplier'
-import type { CreatePurchaseRequest } from '../../models/purchase'
+import type { CreatePurchaseRequest, PurchasePaidWith } from '../../models/purchase'
 import { productService } from '../../services/product.service'
 import { purchaseService } from '../../services/purchase.service'
 import { shiftService } from '../../services/shift.service'
@@ -34,12 +34,11 @@ import { CurrencyInput } from '../shared/form/CurrencyInput'
 const UNITS_PATTERN = /^\d{0,6}$/
 const MAX_NOTE = 255
 
-type PaidWith = 'register' | 'outside'
-
 const paidWithButtonsSx = {
   '& .MuiToggleButton-root': {
     flex: 1,
     textTransform: 'none',
+    lineHeight: 1.2,
     fontWeight: 700,
     fontSize: '0.85rem',
     borderColor: 'var(--color-line-strong)',
@@ -157,7 +156,7 @@ export const PurchaseFormModal = ({ suppliers, onClose, onSaved, fromRegister = 
   const [saving, setSaving] = useState(false)
   // Unknown (null) until the store's register is read; "Efectivo de la caja" needs it open.
   const [registerOpen, setRegisterOpen] = useState<boolean | null>(fromRegister ? true : null)
-  const [paidWith, setPaidWith] = useState<PaidWith>(fromRegister ? 'register' : 'outside')
+  const [paidWith, setPaidWith] = useState<PurchasePaidWith>(fromRegister ? 'CASH' : 'OUTSIDE')
 
   useEffect(() => {
     let active = true
@@ -167,7 +166,7 @@ export const PurchaseFormModal = ({ suppliers, onClose, onSaved, fromRegister = 
         if (!active) return
         setRegisterOpen(Boolean(shift))
         // Chosen by default when it can be; never left on a closed register.
-        setPaidWith(shift ? 'register' : 'outside')
+        setPaidWith((current) => (shift ? (current === 'OUTSIDE' ? 'CASH' : current) : 'OUTSIDE'))
       })
       .catch(() => active && setRegisterOpen(false))
     return () => {
@@ -232,7 +231,7 @@ export const PurchaseFormModal = ({ suppliers, onClose, onSaved, fromRegister = 
       supplier_id: Number(supplierId),
       purchase_date: date,
       note: note.trim() || null,
-      paid_from_register: paidWith === 'register',
+      paid_with: paidWith,
       items: lines.map((line) => ({
         product_id: line.product.id,
         quantity: Number(line.quantity),
@@ -251,7 +250,7 @@ export const PurchaseFormModal = ({ suppliers, onClose, onSaved, fromRegister = 
       setConfirming(false)
       if (errorCode(error) === 'REGISTER_CLOSED') {
         setRegisterOpen(false)
-        setPaidWith('outside')
+        setPaidWith('OUTSIDE')
         toast.error(t('purchases.form.registerClosed'))
       } else if (errorStatus(error) !== 422) toast.error(t('purchases.form.createError'))
       else if (fields.supplier_id) setErrors({ ...NO_ERRORS, supplier: t('purchases.form.supplierUnavailable') })
@@ -280,7 +279,7 @@ export const PurchaseFormModal = ({ suppliers, onClose, onSaved, fromRegister = 
             <strong>{t('purchases.form.summaryTotal', { total: formatMoney(fromCents(totalCents)) })}</strong>
           </Typography>
           <Typography variant="body2" sx={{ color: 'var(--color-secondary)' }}>
-            {supplier?.name} · {formatDay(date)} · {t(paidWith === 'register' ? 'purchases.paidWith.register' : 'purchases.paidWith.outside')}
+            {supplier?.name} · {formatDay(date)} · {t(`purchases.paidWith.${paidWith}`)}
           </Typography>
           <Stack direction="row" spacing={1.5} justifyContent="flex-end">
             <Button variant="outlined" onClick={() => setConfirming(false)} disabled={saving} sx={{ ...secondaryOutlinedBtnSx, ...halfOnMobileSx }}>
@@ -376,14 +375,17 @@ export const PurchaseFormModal = ({ suppliers, onClose, onSaved, fromRegister = 
               size="small"
               fullWidth
               value={paidWith}
-              onChange={(_, value: PaidWith | null) => value && setPaidWith(value)}
+              onChange={(_, value: PurchasePaidWith | null) => value && setPaidWith(value)}
               sx={paidWithButtonsSx}
               aria-label={t('purchases.paidWith.label')}
             >
-              <ToggleButton value="register" disabled={!registerOpen}>
-                {t('purchases.paidWith.register')}
+              <ToggleButton value="CASH" disabled={!registerOpen}>
+                {t('purchases.paidWith.CASH')}
               </ToggleButton>
-              <ToggleButton value="outside">{t('purchases.paidWith.outside')}</ToggleButton>
+              <ToggleButton value="QR" disabled={!registerOpen}>
+                {t('purchases.paidWith.QR')}
+              </ToggleButton>
+              <ToggleButton value="OUTSIDE">{t('purchases.paidWith.OUTSIDE')}</ToggleButton>
             </ToggleButtonGroup>
             {registerOpen === false && (
               <Typography variant="caption" component="p" sx={{ color: 'var(--color-secondary)', mt: 0.5 }}>

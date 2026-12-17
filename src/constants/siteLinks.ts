@@ -32,6 +32,7 @@ const ITEMS = {
   companies: { kind: 'link', text: 'companies', link: ROUTES.COMPANIES, icon: 'BusinessIcon', roles: [ROLE_ADMIN] },
   suppliers: { kind: 'link', text: 'suppliers', link: ROUTES.SUPPLIERS, icon: 'LocalShippingIcon', roles: [ROLE_ADMIN] },
   purchases: { kind: 'link', text: 'purchases', link: ROUTES.PURCHASES, icon: 'ReceiptLongIcon', roles: [ROLE_ADMIN] },
+  reports: { kind: 'link', text: 'reports', link: ROUTES.REPORTS, icon: 'InsightsIcon', roles: [ROLE_ADMIN] },
   users: { kind: 'link', text: 'users', link: ROUTES.USERS, icon: 'PeopleIcon', roles: [ROLE_ADMIN] },
 } satisfies Record<string, NavLeaf>
 
@@ -39,6 +40,7 @@ const ITEMS = {
 export const NAV: NavEntry[] = [
   ITEMS.home,
   ITEMS.cashRegister,
+  ITEMS.reports,
   ITEMS.products,
   ITEMS.purchases,
   ITEMS.categories,

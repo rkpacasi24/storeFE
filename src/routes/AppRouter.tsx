@@ -11,6 +11,7 @@ import { CashRegisterPage } from '../pages/CashRegisterPage'
 import { UsersPage } from '../pages/UsersPage'
 import { ProductsPage } from '../pages/ProductsPage'
 import { PurchasesPage } from '../pages/PurchasesPage'
+import { ReportsPage } from '../pages/ReportsPage'
 import { CategoriesPage } from '../pages/CategoriesPage'
 import { CompaniesPage } from '../pages/CompaniesPage'
 import { SuppliersPage } from '../pages/SuppliersPage'
@@ -79,6 +80,17 @@ function AppRouter() {
         }
       >
         <Route index element={<PurchasesPage />} />
+      </Route>
+
+      <Route
+        path={ROUTES.REPORTS}
+        element={
+          <PrivateRoute allowedRoles={[ROLE_ADMIN]}>
+            <DashboardLayout />
+          </PrivateRoute>
+        }
+      >
+        <Route index element={<ReportsPage />} />
       </Route>
 
       <Route

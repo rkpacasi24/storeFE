@@ -50,7 +50,8 @@
     "companies": "Empresas",
     "suppliers": "Proveedores",
     "users": "Usuarios",
-    "purchases": "Compras"
+    "purchases": "Compras",
+    "reports": "Ventas y ganancia"
   },
   "menu": {
     "changePassword": "Cambiar contraseña",
@@ -139,7 +140,9 @@
       "todayExpenses": "Gastos de hoy",
       "registerExpense": "+ Registrar gasto",
       "pendingRefunds_one": "{{count}} venta por devolver",
-      "pendingRefunds_other": "{{count}} ventas por devolver"
+      "pendingRefunds_other": "{{count}} ventas por devolver",
+      "todayProfit": "Ganancia de hoy",
+      "afterExpenses": "después de gastos {{amount}}"
     },
     "drawer": {
       "button": "Detalle de la caja",
@@ -233,25 +236,32 @@
       "deleteError": "No se pudo eliminar el gasto."
     },
     "close": {
-      "title": "Cierre de caja",
-      "totalExpected": "Total esperado",
-      "totalDeclared": "Total declarado",
+      "title": "Cerrar caja",
       "difference": "Diferencia",
       "initial": "Saldo inicial",
-      "sales": "Total ventas",
-      "expenses": "Total gastos",
-      "counted": "Monto del cierre",
+      "counted": "Contado",
       "countRequired": "Ingresa el monto contado (0 si no hay).",
-      "note": "Nota de cierre",
-      "notePlaceholder": "Motivo de la diferencia, si la hay...",
+      "note": "Nota (opcional)",
+      "notePlaceholder": "Ej.: faltan Bs 5 de cambio",
       "expected": "Esperado",
-      "closingNotes": "Notas generales",
-      "closingNotesPlaceholder": "Observaciones generales del cierre...",
-      "submit": "Cerrar caja y finalizar turno",
+      "submit": "Cerrar caja",
       "confirm": "¿Estás seguro de que deseas cerrar la caja? Esta acción no se puede deshacer.",
       "success": "Caja cerrada.",
       "stale": "La caja ya no está abierta. Se actualizó la pantalla.",
-      "error": "No se pudo cerrar la caja. Intenta de nuevo."
+      "error": "No se pudo cerrar la caja. Intenta de nuevo.",
+      "openedBy": "Caja abierta el {{date}} por {{name}}",
+      "countTitle": "1. Cuenta el dinero",
+      "expectedAmount": "Esperado {{amount}}",
+      "balanced": "Cuadra",
+      "missing": "Faltan {{amount}}",
+      "extra": "Sobran {{amount}}",
+      "summaryTitle": "2. Resumen de esta caja",
+      "plusSales": "+ Ventas",
+      "minusExpenses": "− Gastos varios",
+      "minusRefunds": "− Devoluciones",
+      "expectedMoney": "Dinero esperado",
+      "nextShift": "La próxima caja empezará con lo contado en efectivo: {{amount}}. Cualquiera la puede abrir.",
+      "totalDifference": "Diferencia total"
     },
     "summary": {
       "title": "Resumen de cierre de turno",
@@ -263,7 +273,20 @@
       "byMethod": "Detalle por método",
       "counted": "Contado",
       "note": "Nota:",
-      "done": "Volver a la caja"
+      "done": "Volver a la caja",
+      "profitTitle": "Ventas y ganancia"
+    },
+    "profit": {
+      "sales_one": "Ventas ({{count}})",
+      "sales_other": "Ventas ({{count}})",
+      "cost": "Precio de compra",
+      "profit": "Ganancia",
+      "expenses": "Gastos varios",
+      "netProfit": "Ganancia final",
+      "withoutCost_one": "{{count}} producto vendido sin precio de compra: la ganancia puede ser mayor.",
+      "withoutCost_other": "{{count}} productos vendidos sin precio de compra: la ganancia puede ser mayor.",
+      "seller_one": "{{name}} · {{count}} venta",
+      "seller_other": "{{name}} · {{count}} ventas"
     }
   },
   "users": {
@@ -627,5 +650,21 @@
       "alreadyVoided": "La compra ya estaba anulada.",
       "error": "No se pudo anular la compra."
     }
+  },
+  "reports": {
+    "title": "Resumen por día",
+    "range": "Rango",
+    "today": "Hoy",
+    "week": "Últimos 7 días",
+    "month": "Este mes",
+    "from": "Desde",
+    "to": "Hasta",
+    "day": "Día",
+    "sales": "Ventas",
+    "salesCount_one": "{{count}} venta",
+    "salesCount_other": "{{count}} ventas",
+    "empty": "No hay ventas ni gastos en estas fechas.",
+    "invalidRange": "Elige un rango válido: la fecha final no puede ser anterior y como máximo {{max}} días.",
+    "loadError": "No se pudo cargar el resumen."
   }
 }

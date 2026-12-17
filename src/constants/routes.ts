@@ -7,6 +7,7 @@ export const ROUTES = {
   COMPANIES: '/company',
   SUPPLIERS: '/supplier',
   PURCHASES: '/purchase',
+  REPORTS: '/report',
   USERS: '/user',
   CHANGE_PASSWORD: '/change-password',
   FORBIDDEN: '/403',

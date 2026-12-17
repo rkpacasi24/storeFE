@@ -29,6 +29,12 @@ export const shiftService = {
     }
   },
 
+  /** A shift with its totals; for ADMIN also its sales and profit. */
+  async show(id: number): Promise<Shift> {
+    const { data } = await api.get<{ data: Shift }>(`/shift/${id}`)
+    return data.data
+  },
+
   async open(initialBalance: { payment_method_code: string; amount: number }[]): Promise<Shift> {
     const { data } = await api.post<{ data: Shift }>('/shift/open', { initial_balance: initialBalance })
     return data.data

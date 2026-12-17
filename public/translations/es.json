@@ -142,7 +142,8 @@
       "pendingRefunds_one": "{{count}} venta por devolver",
       "pendingRefunds_other": "{{count}} ventas por devolver",
       "todayProfit": "Ganancia de hoy",
-      "afterExpenses": "después de gastos {{amount}}"
+      "afterExpenses": "después de gastos {{amount}}",
+      "todayPurchases": "Compras"
     },
     "drawer": {
       "button": "Detalle de la caja",
@@ -233,7 +234,9 @@
       "confirmDelete": "¿Estás seguro de que deseas eliminar este gasto? Esta acción no se puede deshacer.",
       "confirmDeleteRefund": "¿Eliminar esta devolución? La venta volverá a quedar pendiente de devolver.",
       "deleted": "Gasto eliminado correctamente.",
-      "deleteError": "No se pudo eliminar el gasto."
+      "deleteError": "No se pudo eliminar el gasto.",
+      "purchase": "Compra a proveedor",
+      "purchaseTag": "📦 Compra #{{id}}"
     },
     "close": {
       "title": "Cerrar caja",
@@ -261,7 +264,8 @@
       "minusRefunds": "− Devoluciones",
       "expectedMoney": "Dinero esperado",
       "nextShift": "La próxima caja empezará con lo contado en efectivo: {{amount}}. Cualquiera la puede abrir.",
-      "totalDifference": "Diferencia total"
+      "totalDifference": "Diferencia total",
+      "minusPurchases": "− Compras con la caja"
     },
     "summary": {
       "title": "Resumen de cierre de turno",
@@ -627,7 +631,8 @@
       "summaryNext_one": "{{count}} de {{name}}",
       "summaryNext_other": "{{count}} de {{name}}",
       "created": "Compra registrada: el stock ya se actualizó.",
-      "createError": "No se pudo registrar la compra."
+      "createError": "No se pudo registrar la compra.",
+      "registerClosed": "La caja se cerró: la compra no se registró. Elige \"Fuera de la caja\" o abre la caja."
     },
     "view": {
       "title": "Compra #{{id}}",
@@ -649,6 +654,13 @@
       "stockTooLow": "Ya se vendieron unidades de {{names}}: el stock no alcanza para anular.",
       "alreadyVoided": "La compra ya estaba anulada.",
       "error": "No se pudo anular la compra."
+    },
+    "paidWith": {
+      "label": "¿Con qué pagaste?",
+      "register": "Efectivo de la caja",
+      "outside": "Fuera de la caja",
+      "openRegister": "Abre la caja para pagar con su dinero.",
+      "registerReturned": "Efectivo de la caja (devuelto al anular)"
     }
   },
   "reports": {

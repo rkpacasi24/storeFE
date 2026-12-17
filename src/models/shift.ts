@@ -22,6 +22,8 @@ export interface MethodTotals {
   sales: number
   expenses: number
   refunds: number
+  /** Purchases paid from the register. */
+  purchases: number
   expected: number
 }
 
@@ -31,6 +33,7 @@ export interface ShiftTotals {
   sales: number
   expenses: number
   refunds: number
+  purchases: number
   expected: number
   voided_sales: { count: number; total: number }
 }
@@ -110,6 +113,8 @@ export interface ShiftExpense {
   is_refund: boolean
   sale_void_id: number | null
   sale_id: number | null
+  /** Made by a purchase paid from the register: it goes away by voiding the purchase. */
+  purchase_id: number | null
   user: UserRef | null
   created_at: string
 }

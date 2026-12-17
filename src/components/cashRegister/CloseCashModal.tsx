@@ -172,6 +172,7 @@ export const CloseCashModal = ({ shift, onClose }: CloseCashModalProps) => {
                 <Box sx={{ mt: 1, pt: 1, borderTop: '1px solid var(--color-line)' }}>
                   <SummaryLine label={t('cashRegister.close.initial')} value={formatMoney(totals.initial)} />
                   <SummaryLine label={t('cashRegister.close.plusSales')} value={formatMoney(totals.sales)} />
+                  {totals.purchases > 0 && <SummaryLine label={t('cashRegister.close.minusPurchases')} value={formatMoney(totals.purchases)} />}
                   <SummaryLine label={t('cashRegister.close.minusExpenses')} value={formatMoney(totals.expenses)} />
                   {totals.refunds > 0 && <SummaryLine label={t('cashRegister.close.minusRefunds')} value={formatMoney(totals.refunds)} />}
                   <SummaryLine label={t('cashRegister.close.expectedMoney')} value={formatMoney(totals.expected)} strong />

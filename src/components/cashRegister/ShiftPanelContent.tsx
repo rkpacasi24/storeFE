@@ -63,11 +63,11 @@ export const ShiftPanelContent = ({ shift, history, compact = false }: ShiftPane
   const [expenseModal, setExpenseModal] = useState(false)
 
   const today = todayDay()
-  const todayExpenses = fromCents(
-    expenses
-      .filter((expense) => new Date(expense.created_at).toLocaleDateString('en-CA') === today)
-      .reduce((acc, expense) => acc + toCents(expense.amount), 0)
-  )
+  const todaysExpenses = expenses.filter((expense) => new Date(expense.created_at).toLocaleDateString('en-CA') === today)
+  const sumOf = (list: typeof expenses) => fromCents(list.reduce((acc, expense) => acc + toCents(expense.amount), 0))
+  // Purchases paid from the register are not "gastos": they are shown on their own.
+  const todayExpenses = sumOf(todaysExpenses.filter((expense) => expense.purchase_id === null))
+  const todayPurchases = sumOf(todaysExpenses.filter((expense) => expense.purchase_id !== null))
   const sales = shift.today?.sales ?? { count: 0, total: 0 }
   const mySales = shift.today?.my_sales ?? { count: 0, total: 0 }
   const profit = shift.today?.profit
@@ -162,6 +162,14 @@ export const ShiftPanelContent = ({ shift, history, compact = false }: ShiftPane
             {formatMoney(todayExpenses)}
           </Box>
         </Typography>
+        {todayPurchases > 0 && (
+          <Typography variant="body2" sx={{ color: 'var(--color-secondary)' }}>
+            · {t('cashRegister.shift.todayPurchases')}{' '}
+            <Box component="span" sx={{ fontWeight: 700, color: 'var(--color-default)' }}>
+              {formatMoney(todayPurchases)}
+            </Box>
+          </Typography>
+        )}
         <Button
           size="small"
           onClick={() => setExpenseModal(true)}

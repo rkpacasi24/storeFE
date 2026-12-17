@@ -98,6 +98,16 @@ export const PurchaseViewModal = ({ purchaseId, onClose, onChanged }: PurchaseVi
             <Field label={t('purchases.columns.supplier')} value={purchase.supplier?.name ?? '—'} />
             <Field label={t('purchases.columns.date')} value={formatDay(purchase.purchase_date)} />
             <Field
+              label={t('purchases.paidWith.label')}
+              value={
+                purchase.paid_from_register
+                  ? purchase.status === 'VOIDED' && !purchase.register_expense
+                    ? t('purchases.paidWith.registerReturned')
+                    : t('purchases.paidWith.register')
+                  : t('purchases.paidWith.outside')
+              }
+            />
+            <Field
               label={t('purchases.view.registeredBy')}
               value={`${purchase.registered_by?.name ?? '—'} · ${formatDateTime(purchase.created_at)}`}
             />

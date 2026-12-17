@@ -1,7 +1,21 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'react-toastify'
-import { Autocomplete, Box, Button, Chip, IconButton, InputAdornment, MenuItem, Stack, TextField, Tooltip, Typography } from '@mui/material'
+import {
+  Autocomplete,
+  Box,
+  Button,
+  Chip,
+  IconButton,
+  InputAdornment,
+  MenuItem,
+  Stack,
+  TextField,
+  ToggleButton,
+  ToggleButtonGroup,
+  Tooltip,
+  Typography,
+} from '@mui/material'
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
 import EventIcon from '@mui/icons-material/Event'
 import type { Product } from '../../models/product'
@@ -9,15 +23,30 @@ import type { Supplier } from '../../models/supplier'
 import type { CreatePurchaseRequest } from '../../models/purchase'
 import { productService } from '../../services/product.service'
 import { purchaseService } from '../../services/purchase.service'
-import { errorStatus } from '../../utils/apiError'
+import { shiftService } from '../../services/shift.service'
+import { errorCode, errorStatus } from '../../utils/apiError'
 import { formatMoney, fromCents, toCents } from '../../utils/money'
 import { formatDay, todayDay } from '../../utils/date'
-import { brandFilledBtnSx, halfOnMobileSx, secondaryOutlinedBtnSx } from '../../constants/styleComponents'
+import { brandFilledBtnSx, halfOnMobileSx, infoToggleSelectedSx, secondaryOutlinedBtnSx } from '../../constants/styleComponents'
 import { ModalStandard } from '../shared/ModalStandard'
 import { CurrencyInput } from '../shared/form/CurrencyInput'
 
 const UNITS_PATTERN = /^\d{0,6}$/
 const MAX_NOTE = 255
+
+type PaidWith = 'register' | 'outside'
+
+const paidWithButtonsSx = {
+  '& .MuiToggleButton-root': {
+    flex: 1,
+    textTransform: 'none',
+    fontWeight: 700,
+    fontSize: '0.85rem',
+    borderColor: 'var(--color-line-strong)',
+    color: 'var(--color-secondary)',
+  },
+  '& .Mui-selected': infoToggleSelectedSx,
+}
 const FORM_ID = 'purchase-form'
 
 interface Line {
@@ -47,6 +76,8 @@ interface PurchaseFormModalProps {
   suppliers: Supplier[]
   onClose: () => void
   onSaved: () => void
+  /** Opened from the register: "Efectivo de la caja" comes chosen. */
+  fromRegister?: boolean
 }
 
 const lineTotalCents = (line: Line) => toCents(line.total ?? 0)
@@ -112,7 +143,7 @@ const hasErrors = (errors: Errors) =>
   Boolean(errors.supplier || errors.date || errors.lines) || Object.values(errors.byProduct).some((line) => line.quantity || line.total)
 
 /** Registers a purchase in two steps: the form, then a summary to confirm before the stock changes. */
-export const PurchaseFormModal = ({ suppliers, onClose, onSaved }: PurchaseFormModalProps) => {
+export const PurchaseFormModal = ({ suppliers, onClose, onSaved, fromRegister = false }: PurchaseFormModalProps) => {
   const { t } = useTranslation()
   const [products, setProducts] = useState<Product[]>([])
   const [loadingProducts, setLoadingProducts] = useState(true)
@@ -124,6 +155,25 @@ export const PurchaseFormModal = ({ suppliers, onClose, onSaved }: PurchaseFormM
   const [errors, setErrors] = useState<Errors>(NO_ERRORS)
   const [confirming, setConfirming] = useState(false)
   const [saving, setSaving] = useState(false)
+  // Unknown (null) until the store's register is read; "Efectivo de la caja" needs it open.
+  const [registerOpen, setRegisterOpen] = useState<boolean | null>(fromRegister ? true : null)
+  const [paidWith, setPaidWith] = useState<PaidWith>(fromRegister ? 'register' : 'outside')
+
+  useEffect(() => {
+    let active = true
+    shiftService
+      .active()
+      .then(({ shift }) => {
+        if (!active) return
+        setRegisterOpen(Boolean(shift))
+        // Chosen by default when it can be; never left on a closed register.
+        setPaidWith(shift ? 'register' : 'outside')
+      })
+      .catch(() => active && setRegisterOpen(false))
+    return () => {
+      active = false
+    }
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -182,6 +232,7 @@ export const PurchaseFormModal = ({ suppliers, onClose, onSaved }: PurchaseFormM
       supplier_id: Number(supplierId),
       purchase_date: date,
       note: note.trim() || null,
+      paid_from_register: paidWith === 'register',
       items: lines.map((line) => ({
         product_id: line.product.id,
         quantity: Number(line.quantity),
@@ -198,7 +249,11 @@ export const PurchaseFormModal = ({ suppliers, onClose, onSaved }: PurchaseFormM
     } catch (error) {
       const fields = (error as { response?: { data?: { errors?: Record<string, string[]> } } })?.response?.data?.errors ?? {}
       setConfirming(false)
-      if (errorStatus(error) !== 422) toast.error(t('purchases.form.createError'))
+      if (errorCode(error) === 'REGISTER_CLOSED') {
+        setRegisterOpen(false)
+        setPaidWith('outside')
+        toast.error(t('purchases.form.registerClosed'))
+      } else if (errorStatus(error) !== 422) toast.error(t('purchases.form.createError'))
       else if (fields.supplier_id) setErrors({ ...NO_ERRORS, supplier: t('purchases.form.supplierUnavailable') })
       else if (fields.purchase_date) setErrors({ ...NO_ERRORS, date: t('purchases.form.dateFuture') })
       else if (fields.items) toast.error(t('purchases.form.productUnavailable'))
@@ -225,7 +280,7 @@ export const PurchaseFormModal = ({ suppliers, onClose, onSaved }: PurchaseFormM
             <strong>{t('purchases.form.summaryTotal', { total: formatMoney(fromCents(totalCents)) })}</strong>
           </Typography>
           <Typography variant="body2" sx={{ color: 'var(--color-secondary)' }}>
-            {supplier?.name} · {formatDay(date)}
+            {supplier?.name} · {formatDay(date)} · {t(paidWith === 'register' ? 'purchases.paidWith.register' : 'purchases.paidWith.outside')}
           </Typography>
           <Stack direction="row" spacing={1.5} justifyContent="flex-end">
             <Button variant="outlined" onClick={() => setConfirming(false)} disabled={saving} sx={{ ...secondaryOutlinedBtnSx, ...halfOnMobileSx }}>
@@ -311,6 +366,31 @@ export const PurchaseFormModal = ({ suppliers, onClose, onSaved }: PurchaseFormM
               sx={{ flex: 1, minWidth: 0 }}
             />
           </Stack>
+
+          <Box>
+            <Typography variant="body2" fontWeight={700} sx={{ mb: 0.5 }}>
+              {t('purchases.paidWith.label')}
+            </Typography>
+            <ToggleButtonGroup
+              exclusive
+              size="small"
+              fullWidth
+              value={paidWith}
+              onChange={(_, value: PaidWith | null) => value && setPaidWith(value)}
+              sx={paidWithButtonsSx}
+              aria-label={t('purchases.paidWith.label')}
+            >
+              <ToggleButton value="register" disabled={!registerOpen}>
+                {t('purchases.paidWith.register')}
+              </ToggleButton>
+              <ToggleButton value="outside">{t('purchases.paidWith.outside')}</ToggleButton>
+            </ToggleButtonGroup>
+            {registerOpen === false && (
+              <Typography variant="caption" component="p" sx={{ color: 'var(--color-secondary)', mt: 0.5 }}>
+                {t('purchases.paidWith.openRegister')}
+              </Typography>
+            )}
+          </Box>
 
           <Autocomplete
             size="small"

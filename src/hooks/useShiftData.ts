@@ -1,57 +1,90 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { Sale } from '../models/sale'
 import type { ShiftExpense } from '../models/shift'
 import { shiftService } from '../services/shift.service'
 import { saleService } from '../services/sale.service'
 import { useShiftStore } from '../store/shift'
+import { useAuthStore } from '../store/auth'
 
-export type SaleStatusFilter = 'ALL' | 'VALID' | 'VOIDED'
+export type SaleFilter = 'ALL' | 'MINE' | 'VOIDED'
+
+const PAGE_SIZE = 20
+
+const filterParams = (filter: SaleFilter, userId: number) => (filter === 'MINE' ? { status: 'ALL', user_id: userId } : { status: filter })
 
 /**
- * Sales of the open shift, one page at a time (page is 0-based, as MUI's pagination).
- * Reloads after every sale, void or expense (the store's `version`).
+ * Sales of the open shift, newest first, one page at a time as the list scrolls.
+ * Starts over after every sale, void or expense (the store's `version`); `refreshTop`
+ * only brings in the newest ones, keeping what was already scrolled.
  */
 export const useShiftSaleHistory = (shiftId: number | null) => {
   const version = useShiftStore((state) => state.version)
+  const userId = Number(useAuthStore((state) => state.user.id))
   const [rows, setRows] = useState<Sale[]>([])
-  const [countRows, setCountRows] = useState(0)
-  const [page, setPage] = useState(0)
-  const [rowsPerPage, setRowsPerPage] = useState(10)
-  const [status, setStatus] = useState<SaleStatusFilter>('ALL')
+  const [total, setTotal] = useState(0)
+  const [pages, setPages] = useState(1)
+  const [filter, setFilter] = useState<SaleFilter>('ALL')
   const [loading, setLoading] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
   const [reloads, setReloads] = useState(0)
 
   useEffect(() => {
     if (!shiftId) return
     let cancelled = false
     shiftService
-      .sales(shiftId, { page: page + 1, per_page: rowsPerPage, status })
+      .sales(shiftId, { page: 1, per_page: PAGE_SIZE, ...filterParams(filter, userId) })
       .then((result) => {
         if (cancelled) return
         setRows(result.data)
-        setCountRows(result.total)
+        setTotal(result.total)
+        setPages(1)
       })
       .catch(() => undefined)
       .finally(() => !cancelled && setLoading(false))
     return () => {
       cancelled = true
     }
-  }, [shiftId, page, rowsPerPage, status, version, reloads])
+  }, [shiftId, filter, userId, version, reloads])
+
+  const loadMore = useCallback(async () => {
+    if (!shiftId || loadingMore || rows.length >= total) return
+    setLoadingMore(true)
+    try {
+      const result = await shiftService.sales(shiftId, { page: pages + 1, per_page: PAGE_SIZE, ...filterParams(filter, userId) })
+      setRows((prev) => [...prev, ...result.data.filter((sale) => !prev.some((row) => row.id === sale.id))])
+      setTotal(result.total)
+      setPages(pages + 1)
+    } catch {
+      /* The button stays: tapping it again retries. */
+    } finally {
+      setLoadingMore(false)
+    }
+  }, [shiftId, loadingMore, rows.length, total, pages, filter, userId])
+
+  const refreshTop = useCallback(async () => {
+    if (!shiftId) return
+    try {
+      const result = await shiftService.sales(shiftId, { page: 1, per_page: PAGE_SIZE, ...filterParams(filter, userId) })
+      setRows((prev) => [...result.data, ...prev.filter((row) => !result.data.some((sale) => sale.id === row.id))])
+      setTotal(result.total)
+    } catch {
+      /* The next refresh retries. */
+    }
+  }, [shiftId, filter, userId])
 
   return {
     rows,
+    total,
     loading,
-    status,
-    pagination: { page, rowsPerPage, countRows },
-    changeStatus: (next: SaleStatusFilter) => {
-      setStatus(next)
-      setPage(0)
+    loadingMore,
+    hasMore: rows.length < total,
+    filter,
+    changeFilter: (next: SaleFilter) => {
+      setFilter(next)
+      setLoading(true)
     },
-    changePage: setPage,
-    changeRowsPerPage: (next: number) => {
-      setRowsPerPage(next)
-      setPage(0)
-    },
+    loadMore,
+    refreshTop,
     reload: () => setReloads((n) => n + 1),
   }
 }

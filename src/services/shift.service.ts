@@ -1,5 +1,5 @@
 import { api } from '../api/api'
-import type { CloseReportItem, PaymentMethod, Shift, ShiftExpense } from '../models/shift'
+import type { BalanceItem, CloseReportItem, PaymentMethod, Shift, ShiftExpense } from '../models/shift'
 import type { Sale } from '../models/sale'
 import type { Paginated } from '../models/pagination'
 
@@ -14,13 +14,17 @@ export const shiftService = {
     return data.data
   },
 
-  /** The open shift of the session user, or null when there is none (404). */
-  async active(): Promise<Shift | null> {
+  /**
+   * The store's open shift, or null when there is none (404). Without one, the cash
+   * counted at the last close comes along, to propose it when opening.
+   */
+  async active(): Promise<{ shift: Shift | null; lastCloseBalance: BalanceItem[] | null }> {
     try {
       const { data } = await api.get<{ data: Shift }>('/shift/active')
-      return data.data
+      return { shift: data.data, lastCloseBalance: null }
     } catch (error) {
-      if ((error as { response?: { status?: number } }).response?.status === 404) return null
+      const response = (error as { response?: { status?: number; data?: { last_close_balance?: BalanceItem[] | null } } }).response
+      if (response?.status === 404) return { shift: null, lastCloseBalance: response.data?.last_close_balance ?? null }
       throw error
     }
   },
@@ -38,7 +42,7 @@ export const shiftService = {
     return data.data
   },
 
-  async sales(id: number, params: { page?: number; per_page?: number; status?: string } = {}) {
+  async sales(id: number, params: { page?: number; per_page?: number; status?: string; user_id?: number } = {}) {
     const { data } = await api.get<Paginated<Sale>>(`/shift/${id}/sales`, { params })
     return data
   },

@@ -78,12 +78,15 @@
     "saleColumn": "Venta",
     "shiftColumn": "Caja",
     "open": {
-      "title": "Apertura de Caja",
+      "title": "Abrir caja",
       "initialFor": "Saldo inicial en {{method}}",
-      "initialHelp": "Ingresa el dinero en {{method}} con el que inicias tu turno",
-      "submit": "Abrir Turno",
+      "submit": "Abrir caja",
       "success": "Caja abierta.",
-      "error": "No se pudo abrir la caja. Intenta de nuevo."
+      "error": "No se pudo abrir la caja. Intenta de nuevo.",
+      "lastClose": "Último cierre: {{amount}}",
+      "diffMore": "{{method}}: {{amount}} más que en el último cierre.",
+      "diffLess": "{{method}}: {{amount}} menos que en el último cierre.",
+      "closedMeanwhile": "La caja se cerró. Ábrela para seguir vendiendo."
     },
     "products": {
       "search": "Buscar productos",
@@ -108,7 +111,7 @@
       "total_other": "Total ({{count}} unidades)",
       "cancelSale": "Cancelar venta",
       "success": "Venta #{{id}} registrada por {{total}}.",
-      "noShift": "La caja ya no está abierta. Ábrela de nuevo para vender.",
+      "noShift": "La caja está cerrada: ábrela para seguir vendiendo.",
       "invalidItems": "El stock o los precios cambiaron. Revisa el carrito e intenta de nuevo.",
       "error": "No se pudo registrar la venta. Intenta de nuevo."
     },
@@ -124,22 +127,25 @@
       "referenceOptional": "La referencia es opcional"
     },
     "shift": {
-      "title": "Información de la caja",
-      "close": "Cerrar Turno",
-      "start": "Inicio",
-      "open": "Abierto",
-      "startDate": "Fecha de inicio",
-      "initialBalance": "Saldo inicial",
-      "expenses": "Gestión de gastos",
-      "registerExpense": "Registrar Gasto",
+      "title": "Caja",
+      "close": "Cerrar caja",
+      "open": "Abierta",
+      "since": "desde {{time}} · {{name}}",
+      "money": "Dinero en caja",
+      "todaySales": "Ventas de hoy",
+      "mySales": "Mis ventas",
+      "salesCount_one": "{{count}} venta",
+      "salesCount_other": "{{count}} ventas",
+      "todayExpenses": "Gastos de hoy",
+      "registerExpense": "+ Registrar gasto",
       "pendingRefunds_one": "{{count}} venta por devolver",
       "pendingRefunds_other": "{{count}} ventas por devolver"
     },
     "drawer": {
-      "button": "Caja y ventas del turno",
+      "button": "Detalle de la caja",
       "close": "Cerrar",
-      "detail_one": "Inicio {{time}} · {{count}} venta",
-      "detail_other": "Inicio {{time}} · {{count}} ventas"
+      "money": "{{amount}} en caja",
+      "today": "Hoy: {{amount}} vendidos"
     },
     "status": {
       "label": "Estado",
@@ -154,6 +160,14 @@
       "refresh": "Actualizar",
       "view": "Ver",
       "void": "Anular venta",
+      "filter": "Filtrar ventas",
+      "all": "Todas",
+      "mine": "Mías",
+      "voidedFilter": "Anuladas",
+      "voided": "Anulada",
+      "more": "Ver más",
+      "viewSale": "Ver venta #{{id}}",
+      "options": "Opciones de la venta #{{id}}",
       "rows": "Filas",
       "of": "de"
     },
@@ -186,7 +200,7 @@
     },
     "expense": {
       "title": "Registrar Nuevo Gasto",
-      "subtitle": "El gasto se registrará en el turno actual.",
+      "subtitle": "El gasto se registrará en la caja de la tienda.",
       "common": "Gasto común",
       "refund": "Devolución de venta anulada",
       "amount": "Monto",
@@ -209,8 +223,8 @@
       "refundSuccess": "Devolución registrada correctamente.",
       "alreadyRefunded": "Esa venta ya fue devuelta.",
       "error": "No se pudo registrar el gasto.",
-      "listTitle": "Gastos del Turno Actual",
-      "empty": "No hay gastos registrados en este turno.",
+      "listTitle": "Gastos de la caja",
+      "empty": "No hay gastos registrados en esta caja.",
       "delete": "Eliminar",
       "confirmDeleteTitle": "Eliminar gasto",
       "confirmDelete": "¿Estás seguro de que deseas eliminar este gasto? Esta acción no se puede deshacer.",

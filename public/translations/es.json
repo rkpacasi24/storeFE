@@ -1,12 +1,8 @@
 {
   "genericErrors": {
-    "badRequest": "Solicitud inválida. Por favor, verifica los datos enviados.",
-    "unauthorized": "No autorizado. Por favor, inicia sesión.",
-    "forbidden": "Acceso prohibido. No tienes permisos para acceder a este recurso.",
     "notFound": "Recurso no encontrado.",
     "unprocessableEntity": "Los datos enviados son inválidos. Por favor, verifica los campos.",
-    "internalServerError": "Error interno del servidor. Por favor, intenta más tarde.",
-    "unknown": "Error desconocido. Por favor, intenta más tarde."
+    "internalServerError": "Error interno del servidor. Por favor, intenta más tarde."
   },
   "forbiddenPage": {
     "title": "Acceso prohibido",
@@ -55,8 +51,7 @@
   },
   "menu": {
     "changePassword": "Cambiar contraseña",
-    "logout": "Cerrar sesión",
-    "noCompany": "Sin empresa"
+    "logout": "Cerrar sesión"
   },
   "theme": {
     "switchToDark": "Cambiar a modo oscuro",
@@ -152,8 +147,6 @@
       "today": "Hoy: {{amount}} vendidos"
     },
     "status": {
-      "label": "Estado",
-      "ALL": "Todos",
       "VALID": "Válido",
       "VOIDED": "Anulado"
     },
